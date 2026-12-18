@@ -1,0 +1,104 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>APL 2027 · Team Squad</title>
+<link rel="stylesheet" href="fonts/fonts.css">
+<style>
+*{box-sizing:border-box;margin:0}
+html,body{height:100%;background:#000;overflow:hidden}
+.stage{position:absolute;left:0;top:0;transform-origin:0 0;overflow:hidden;font-family:Oswald,sans-serif;color:#fff;
+  background:radial-gradient(ellipse 80% 55% at 50% 0%,#3c7cf0 0,#1f56d6 30%,#1440b0 60%,#0d2f8a 100%)}
+.post{width:1080px;height:1350px}
+.land{width:1920px;height:1080px}
+.rays{position:absolute;inset:0;background:repeating-conic-gradient(from 200deg at 50% -10%,rgba(255,255,255,.06) 0 4deg,transparent 4deg 11deg);pointer-events:none}
+.glow{position:absolute;right:-200px;bottom:-200px;width:700px;height:700px;border-radius:50%;background:radial-gradient(circle,rgba(255,214,102,.35),transparent 65%)}
+.hd{position:relative;text-align:center;padding-top:44px}
+.hd h1{font-weight:700;font-size:92px;line-height:1;text-transform:uppercase;background:linear-gradient(180deg,#fff6cf,#ffd666 50%,#f0a800);-webkit-background-clip:text;color:transparent;filter:drop-shadow(0 4px 6px rgba(0,0,0,.25));white-space:nowrap}
+.hd .sub{display:flex;align-items:center;justify-content:center;gap:18px;margin-top:10px;font-size:32px;font-weight:600;color:#ffe08a;letter-spacing:2px}
+.hd .sub:before,.hd .sub:after{content:"";width:60px;height:3px;background:#ffe08a}
+.hd .lg{position:absolute;top:34px;width:120px;height:120px;border-radius:50%;object-fit:cover;border:4px solid #ffd666;box-shadow:0 6px 20px rgba(0,0,0,.35)}
+.post .hd .lg{left:40px;top:30px;width:96px;height:96px}
+.land .hd .lg{left:60px}
+.grid{position:absolute;display:grid;gap:18px}
+.post .grid{left:40px;right:40px;top:230px;bottom:220px;grid-template-columns:repeat(3,minmax(0,1fr));grid-template-rows:repeat(4,minmax(0,1fr))}
+.land .grid{left:60px;right:60px;top:200px;bottom:200px;grid-template-columns:repeat(6,minmax(0,1fr));grid-template-rows:repeat(2,minmax(0,1fr))}
+.t{position:relative;border-radius:14px;overflow:hidden;background:linear-gradient(135deg,#2f6df0,#1748c4 60%,#123aa3);border:2px solid rgba(255,214,102,.75);box-shadow:inset 0 0 0 1px rgba(255,255,255,.15),0 8px 20px rgba(0,0,0,.2)}
+.t:before{content:"";position:absolute;inset:0;background:repeating-linear-gradient(135deg,rgba(255,255,255,.04) 0 6px,transparent 6px 14px)}
+.t img{position:absolute;left:-4%;bottom:0;height:100%;width:62%;object-fit:contain;object-position:left bottom}
+.t .tx{position:absolute;right:12px;top:0;bottom:0;width:52%;display:flex;flex-direction:column;justify-content:center;align-items:center;text-align:center}
+.t .pr{font-weight:700;font-size:56px;line-height:1;background:linear-gradient(180deg,#fff6cf,#ffd666 55%,#f0a800);-webkit-background-clip:text;color:transparent}
+.t .pr small{font-size:.55em}
+.t .nm{font-weight:600;font-size:26px;line-height:1.05;color:#ffe08a;text-transform:uppercase;margin-top:6px;word-break:break-word}
+.t .rl{font-family:Inter,sans-serif;font-weight:600;font-size:14px;color:#cfe0ff;margin-top:4px}
+.t .tag{position:absolute;top:8px;right:8px;background:#ffd666;color:#0d2f8a;font-size:15px;font-weight:700;padding:1px 8px;border-radius:4px;letter-spacing:1px}
+.t .vtag{position:absolute;left:8px;top:8px;background:#ff7a1a;color:#fff;font-size:14px;font-weight:600;padding:1px 7px;border-radius:4px;letter-spacing:1px}
+.land .t img{width:100%;height:82%;left:0;bottom:12%;object-position:center bottom}
+.land .t .tx{left:0;right:0;width:auto;top:auto;bottom:10px;justify-content:flex-end}
+.land .t:after{content:"";position:absolute;left:0;right:0;bottom:0;height:42%;background:linear-gradient(transparent,#0f3497 55%)}
+.land .t .tx{z-index:1}
+.land .t .pr{font-size:50px}
+.t.empty{background:rgba(255,255,255,.06);border:2px dashed rgba(255,214,102,.4);display:flex;align-items:center;justify-content:center;color:rgba(255,224,138,.6);font-size:30px}
+.t.empty:before{display:none}
+.ft{position:absolute;display:grid;grid-template-columns:1fr 1fr;gap:22px}
+.post .ft{left:40px;right:40px;bottom:40px;height:150px}
+.land .ft{left:60px;right:60px;bottom:30px;height:140px;grid-template-columns:1fr 1fr 1fr}
+.g{border-radius:16px;background:linear-gradient(180deg,#fff4c9,#ffe08a 60%,#f8cf5a);display:flex;align-items:center;justify-content:center;gap:26px;color:#1440b0;box-shadow:0 8px 20px rgba(0,0,0,.2)}
+.g .ic{width:84px;height:84px;border-radius:50%;background:#1f56d6;color:#ffe08a;display:flex;align-items:center;justify-content:center;font-size:50px;font-weight:700;flex:none}
+.g b{display:block;font-size:72px;line-height:.95}
+.g span{font-size:24px;font-weight:600;letter-spacing:1px}
+.nav{position:fixed;right:14px;bottom:10px;color:#9fb7ec;font:13px Inter,sans-serif;z-index:5}
+@media (prefers-reduced-motion: reduce){*{animation:none!important}}
+</style>
+</head>
+<body>
+<div id="root"></div>
+<div class="nav" id="nav">← → change team · P portrait / landscape · F full screen</div>
+<script>window.APL_KEY='apl_public_cache';</script>
+<script src="data.js"></script>
+<script src="core.js"></script>
+<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-database-compat.js"></script>
+<script src="fb.js"></script>
+<script src="net.js"></script>
+<script>
+const A = window.APL;
+const esc = v => String(v ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const photo = src => String(src || '').replace('img/p/p', 'img/c/c').replace(/\.jpg$/, '.webp');
+const q = new URLSearchParams(location.search);
+let S = A.load(), ti = Math.max(0, S.teams.findIndex(t => t.id === q.get('team'))), fmt = q.get('fmt') || 'post';
+if (q.has('clean')) document.getElementById('nav').remove();
+function render() {
+  const t = S.teams[(ti + S.teams.length) % S.teams.length]; const st = A.teamStats(S, t);
+  const tiles = [
+    ...t.leaders.map(l => ({ name: l.name, role: l.role, img: photo(l.img), tag: 'LEADER' })),
+    ...st.bought.sort((a, b) => b.price - a.price).map(p => ({ name: p.name, role: p.role, img: photo(p.img), price: p.price, vil: p.isVillage }))
+  ];
+  const slots = Math.max(12, tiles.length);
+  const tileHtml = tiles.map(x => `<div class="t">${x.img ? `<img src="${esc(x.img)}" alt="">` : ''}${x.tag ? `<div class="tag">${x.tag}</div>` : ''}${x.vil ? '<div class="vtag">VILLAGE</div>' : ''}
+      <div class="tx">${x.price != null ? `<div class="pr"><small>₹</small>${x.price}</div>` : `<div class="pr" style="font-size:40px">LEADER</div>`}<div class="nm">${esc(x.name)}</div><div class="rl">${esc(x.role)}</div></div></div>`).join('')
+    + Array.from({ length: slots - tiles.length }, () => `<div class="t empty">SLOT OPEN</div>`).join('');
+  document.getElementById('root').innerHTML = `<div class="stage ${fmt === 'land' ? 'land' : 'post'}"><div class="rays"></div><div class="glow"></div>
+    <div class="hd"><img class="lg" src="${esc(t.logo)}" alt=""><h1>${esc(t.name)} Squad</h1><div class="sub">ANSALO PREMIER LEAGUE 2027</div></div>
+    <div class="grid">${tileHtml}</div>
+    <div class="ft">
+      <div class="g"><div class="ic">₹</div><div><b>${st.spent}</b><span>AMOUNT SPENT</span></div></div>
+      <div class="g"><div class="ic"><svg viewBox="0 0 24 24" width="46" height="46" fill="none" stroke="#ffe08a" stroke-width="2.2" aria-hidden="true"><rect x="2.5" y="6" width="19" height="13" rx="2.5"/><path d="M16 12.5h5.5"/><circle cx="16.5" cy="12.5" r="0.8" fill="#ffe08a"/><path d="M5 6l9-3 2 3"/></svg></div><div><b>${st.purse}</b><span>PURSE REMAINING</span></div></div>
+      ${fmt === 'land' ? `<div class="g"><div class="ic" style="font-size:40px">${st.count}</div><div><b>${st.count}/${S.settings.squad}</b><span>PLAYERS · VILLAGE ${st.village} (MIN ${S.settings.minVillage})</span></div></div>` : ''}
+    </div></div>`;
+  // shrink long team titles
+  const h = document.querySelector('.hd h1'), maxW = (fmt === 'land' ? 1920 - 400 : 1080 - 260); let fs = parseFloat(getComputedStyle(h).fontSize);
+  h.style.display = 'inline-block'; while (h.scrollWidth > maxW && fs > 40) { fs -= 4; h.style.fontSize = fs + 'px'; }
+  fit(); document.body.dataset.ready = 1;
+}
+function fit() { const st = document.querySelector('.stage'); if (!st) return; const W = st.offsetWidth, H = st.offsetHeight, k = Math.min(innerWidth / W, innerHeight / H); st.style.transform = `scale(${k})`; st.style.left = (innerWidth - W * k) / 2 + 'px'; st.style.top = (innerHeight - H * k) / 2 + 'px'; }
+addEventListener('resize', fit);
+addEventListener('keydown', e => { const k = e.key.toLowerCase();
+  if (k === 'arrowright') { ti++; render(); } else if (k === 'arrowleft') { ti--; render(); }
+  else if (k === 'p') { fmt = fmt === 'land' ? 'post' : 'land'; render(); }
+  else if (k === 'f') { document.fullscreenElement ? document.exitFullscreen() : document.documentElement.requestFullscreen(); } });
+A.onChange(n => { if (n.seq !== S.seq || n.__first) { S = n; render(); } });
+render();
+</script>
+</body>
+</html>

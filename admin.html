@@ -1,0 +1,42 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>APL 2027 · Moderator login</title><link rel="stylesheet" href="fonts/fonts.css">
+<style>*{box-sizing:border-box}body{margin:0;min-height:100vh;display:flex;align-items:center;justify-content:center;font-family:Inter,sans-serif;color:#fff;background:radial-gradient(ellipse 80% 60% at 50% 0%,#3c7cf0 0,#1f56d6 30%,#1440b0 60%,#0d2f8a 100%)}
+form{width:min(380px,92vw);background:linear-gradient(135deg,#2f6df0,#1748c4 60%,#123aa3);border:2px solid rgba(255,214,102,.8);border-radius:16px;padding:28px;box-shadow:0 20px 50px rgba(0,0,0,.35)}
+h1{font-family:Oswald;margin:0 0 4px;font-size:34px;color:#ffe08a}p{margin:0 0 20px;color:#cfe0ff}label{display:block;font-size:14px;margin:12px 0 6px;color:#ffe08a}
+input{width:100%;padding:12px;border-radius:8px;border:1px solid #5f8be8;background:#0d2f8a;color:#fff;font-size:16px}button{margin-top:20px;width:100%;padding:13px;border:0;border-radius:8px;background:linear-gradient(180deg,#fff4c9,#ffd666);color:#0d2f8a;font-family:Oswald;font-size:20px;font-weight:700;cursor:pointer}
+button:disabled{opacity:.6}.e{background:#c62828;padding:8px 10px;border-radius:6px;margin-bottom:10px;display:none}a{color:#ffe08a}</style></head><body>
+<form id="f"><h1>APL 2027 Auction</h1><p>Moderator login</p><div class="e" id="err"></div>
+<label for="u">Email</label><input id="u" type="email" autocomplete="username" required>
+<label for="p">Password</label><input id="p" type="password" autocomplete="current-password" required>
+<button id="b">Log in</button><p style="margin:16px 0 0;font-size:13px"><a href="./">Open public dashboard</a></p></form>
+<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-auth-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-database-compat.js"></script>
+<script src="fb.js"></script>
+<script>window.APL_KEY = 'apl_admin_state';</script>
+<script src="data.js"></script>
+<script src="core.js"></script>
+<script>
+firebase.initializeApp(window.APL_FB);
+const A = window.APL, ref = firebase.database().ref('auction/state');
+const err = m => { const e = document.getElementById('err'); e.textContent = m; e.style.display = m ? 'block' : 'none'; };
+async function enter() {
+  document.getElementById('b').disabled = true; document.getElementById('b').textContent = 'Loading auction…';
+  const snap = await ref.get(); const txt = snap.val();
+  let local = null; try { local = JSON.parse(localStorage.getItem(A.KEY) || 'null'); } catch (e) {}
+  if (typeof txt === 'string') {
+    const s = JSON.parse(txt);
+    if (!local || (s.seq || 0) >= (local.seq || 0)) localStorage.setItem(A.KEY, txt);
+  } else {
+    const s = A.load(); s.seq = (s.seq || 0) + 1; localStorage.setItem(A.KEY, JSON.stringify(s)); await ref.set(JSON.stringify(s));
+  }
+  location.href = 'panel.html';
+}
+firebase.auth().onAuthStateChanged(u => { if (u) enter().catch(e => { err('Could not load the auction: ' + (e.code || e.message)); document.getElementById('b').disabled = false; document.getElementById('b').textContent = 'Log in'; }); });
+document.getElementById('f').onsubmit = async e => {
+  e.preventDefault(); err('');
+  try { await firebase.auth().signInWithEmailAndPassword(document.getElementById('u').value.trim(), document.getElementById('p').value); }
+  catch (x) { err(x.code === 'auth/too-many-requests' ? 'Too many tries. Wait a minute.' : 'Wrong email or password'); }
+};
+</script></body></html>

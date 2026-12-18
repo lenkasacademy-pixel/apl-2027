@@ -1,0 +1,359 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>APL 2027 Auction · Operator</title>
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<link rel="stylesheet" href="fonts/fonts.css">
+<style>
+:root{--navy:#0d2f8a;--panel:#1748c4;--line:#5f8be8;--gold:#ffd666;--txt:#fff;--mute:#dce8ff;--dim:#b7ccf5;--red:#ef5350;--green:#43a047}
+*{box-sizing:border-box}
+body{margin:0;background:radial-gradient(ellipse 80% 60% at 50% 0%,#3c7cf0 0,#1f56d6 30%,#1440b0 60%,#0d2f8a 100%) fixed;color:var(--txt);font-family:Inter,Arial,sans-serif;font-size:18px}
+button{font-family:inherit;cursor:pointer;border:0;border-radius:8px;font-weight:700}
+button:disabled{cursor:not-allowed;opacity:.45}
+input,select{font-family:inherit;font-size:17px;padding:6px 8px;border-radius:6px;border:1px solid var(--line);background:#0d2f8a;color:#fff}
+header{display:flex;align-items:center;gap:16px;padding:10px 18px;background:#0d2f8a;border-bottom:3px solid var(--gold);flex-wrap:wrap}
+header h1{font-family:Oswald,sans-serif;color:var(--gold);margin:0;font-size:40px;line-height:1}
+.tabs{display:flex;gap:6px}
+.tabs button{background:transparent;color:var(--mute);padding:8px 14px;font-size:19px}
+.tabs button.on{background:var(--panel);color:var(--gold)}
+.spacer{flex:1}
+.btn{padding:10px 16px;font-size:19px;background:var(--panel);color:#fff;border:1px solid var(--line)}
+.btn.gold{background:var(--gold);color:var(--navy);border:0}
+.btn.red{background:#b71c1c;border:0}
+.btn.green{background:#2e7d32;border:0}
+.btn.on{outline:3px solid var(--gold)}
+main{padding:16px 18px}
+.grid{display:grid;grid-template-columns:330px 1fr 300px;gap:16px}
+.card{background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:14px}
+.poster{width:100%;border-radius:8px;display:block;border:3px solid var(--gold)}
+.pname{font-family:Oswald,sans-serif;font-size:54px;line-height:.9;margin:10px 0 2px;text-transform:uppercase}
+.badge{display:inline-block;background:var(--gold);color:var(--navy);font-weight:700;padding:2px 10px;border-radius:5px;font-size:16px}
+.badge.out{background:transparent;color:var(--mute);border:1px solid var(--dim)}
+.bidbox{display:flex;gap:14px;align-items:stretch}
+.bidnow{flex:1;background:linear-gradient(180deg,#fff4c9,#ffe08a 60%,#f8cf5a);color:var(--navy);border-radius:12px;padding:10px 20px}
+.bidnow .l{font-weight:700;letter-spacing:3px}
+.bidnow .v{font-family:Oswald,sans-serif;font-size:110px;line-height:.85}
+.lead{width:230px;text-align:center;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:6px}
+.lead img{width:90px;height:90px;border-radius:50%;object-fit:cover;border:3px solid var(--gold)}
+.teams{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px;margin-top:14px}
+.tb{background:linear-gradient(135deg,#2f6df0,#1748c4 60%,#123aa3);border:2px solid var(--line);border-radius:12px;padding:10px;color:#fff;text-align:left;display:flex;flex-direction:column;gap:3px;font-weight:600;font-size:16px}
+.tb:not(:disabled):hover{border-color:var(--gold)}
+.tb.leading{border-color:#fff;background:linear-gradient(135deg,#4d84f5,#2a5fe0);box-shadow:0 0 0 3px var(--gold)}
+.tb .top{display:flex;align-items:center;gap:8px}
+.tb img{width:44px;height:44px;border-radius:50%;object-fit:cover}
+.tb .nm{font-size:18px;font-weight:700;line-height:1}
+.tb .act{margin-top:4px;background:var(--gold);color:var(--navy);text-align:center;border-radius:6px;padding:6px;font-size:22px;font-weight:700}
+.tb:disabled .act{background:#0d2f8a;color:#dce8ff;font-size:17px}
+.tb .k{font-size:13px;color:var(--dim)}
+.row{display:flex;gap:10px;flex-wrap:wrap;align-items:center;margin-top:12px}
+.big{font-size:26px;padding:14px 26px}
+.stat{display:flex;justify-content:space-between;padding:4px 0;border-bottom:1px solid #3d6bd6}
+.log{max-height:420px;overflow:auto;font-size:16px}
+.log div{padding:5px 0;border-bottom:1px solid #1b3272;display:flex;justify-content:space-between;gap:6px;align-items:center}
+.log button{background:transparent;color:var(--dim);font-size:14px;padding:2px 6px;border:1px solid var(--line)}
+table{border-collapse:collapse;width:100%}
+th,td{border-bottom:1px solid #1b3272;padding:5px 6px;text-align:left;vertical-align:middle}
+th{color:var(--gold);position:sticky;top:0;background:#0d2f8a}
+td img{width:44px;height:52px;object-fit:cover;object-position:top;border-radius:4px;background:#0f1b33}
+.hint{color:var(--dim);font-size:15px}
+.empty{padding:40px;text-align:center;color:var(--mute);font-size:24px}
+.warn{color:#ffb74d}
+.hidden{display:none}
+</style>
+</head>
+<body>
+<header>
+  <h1>APL 2027 · AUCTION CONTROL</h1>
+  <nav class="tabs" id="tabs">
+    <button data-tab="auction" class="on">Auction</button>
+    <button data-tab="players">Players</button>
+    <button data-tab="teams">Teams</button>
+    <button data-tab="settings">Settings &amp; backup</button>
+  </nav>
+  <div class="spacer"></div>
+  <button class="btn" id="openRoster">Open roster</button>
+  <button class="btn" id="openSquad">Squad posters</button>
+  <button class="btn gold" id="openScreen">Open projector screen</button>
+</header>
+<main>
+  <section id="tab-auction"></section>
+  <section id="tab-players" class="hidden"></section>
+  <section id="tab-teams" class="hidden"></section>
+  <section id="tab-settings" class="hidden"></section>
+</main>
+<script>window.APL_KEY='apl_admin_state';window.APL_ADMIN=true;</script>
+<script src="data.js"></script>
+<script src="core.js"></script>
+<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-auth-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-database-compat.js"></script>
+<script src="fb.js"></script>
+<script src="net.js"></script>
+<script>
+const A = window.APL;
+let S = A.load();
+let tab = 'auction';
+const $ = id => document.getElementById(id);
+const esc = v => String(v ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const rs = n => '₹' + Number(n).toLocaleString('en-IN');
+
+function commit(evt) { if (evt) S.event = { ...evt, ts: Date.now() }; A.save(S); render(); }
+function log(text, undo) { S.log.unshift({ text, undo, ts: Date.now() }); S.log = S.log.slice(0, 200); }
+
+// ---------- actions ----------
+function startPlayer(pid) {
+  if (S.current && S.current.team != null && !confirm('A bid is running on the current player. Drop it and bring a new player?')) return;
+  const p = A.player(S, pid); if (!p) return;
+  S.current = { pid, bid: S.settings.base, team: null, history: [] };
+  S.screen = { mode: 'live', team: null };
+  commit({ type: 'new', pid });
+}
+function randomPlayer() {
+  const pool = S.players.filter(p => p.status === 'pool' && (!S.current || p.id !== S.current.pid));
+  if (!pool.length) { alert('No players left in this round. Use "Start unsold round" to bring unsold players back.'); return; }
+  startPlayer(pool[Math.floor(Math.random() * pool.length)].id);
+}
+function bid(tid, amount) {
+  const c = S.current; if (!c) return;
+  amount = amount || A.nextBid(S);
+  const t = A.team(S, tid);
+  const why = A.blockReason(S, t, amount);
+  if (why) { flash(t.name + ': ' + why); return; }
+  if (c.team != null && amount <= c.bid) { flash('Bid must be more than ' + rs(c.bid)); return; }
+  c.history.push({ team: c.team, bid: c.bid });
+  c.team = tid; c.bid = amount;
+  S.screen = { mode: 'live', team: null };
+  commit({ type: 'bid', pid: c.pid, team: tid, price: amount });
+}
+function undoBid() {
+  const c = S.current; if (!c || !c.history.length) return;
+  const h = c.history.pop(); c.team = h.team; c.bid = h.bid;
+  commit({ type: 'undo', pid: c.pid });
+}
+function sold() {
+  const c = S.current; if (!c || c.team == null) { flash('No bid yet. Use UNSOLD if nobody wants this player.'); return; }
+  const p = A.player(S, c.pid), t = A.team(S, c.team);
+  p.status = 'sold'; p.team = t.id; p.price = c.bid; p.round = S.round;
+  log(`${p.name} → ${t.short} ${rs(c.bid)}`, p.id);
+  S.current = null; S.screen = { mode: 'sold', team: t.id };
+  commit({ type: 'sold', pid: p.id, team: t.id, price: p.price });
+}
+function unsold() {
+  const c = S.current; if (!c) return;
+  if (c.team != null && !confirm('There is a bid on this player. Mark UNSOLD anyway?')) return;
+  const p = A.player(S, c.pid); p.status = 'unsold'; p.round = S.round;
+  log(`${p.name} unsold`, p.id);
+  S.current = null; S.screen = { mode: 'unsold', team: null };
+  commit({ type: 'unsold', pid: p.id });
+}
+function revert(pid) {
+  const p = A.player(S, pid); if (!p) return;
+  if (!confirm(`Send ${p.name} back to the pool? (sale is cancelled, money returns to the team)`)) return;
+  p.status = 'pool'; p.team = null; p.price = 0;
+  log(`${p.name} returned to pool`);
+  commit();
+}
+function unsoldRound() {
+  const u = S.players.filter(p => p.status === 'unsold');
+  if (!u.length) { alert('No unsold players.'); return; }
+  if (!confirm(`Bring ${u.length} unsold players back for round ${S.round + 1}?`)) return;
+  u.forEach(p => p.status = 'pool'); S.round++;
+  log(`Round ${S.round} started with ${u.length} unsold players`);
+  commit();
+}
+function setScreen(mode, team) { S.screen = { mode, team: team || null }; commit({ type: 'screen' }); }
+let flashT; function flash(msg) { const f = $('flash'); if (!f) return; f.textContent = msg; f.classList.remove('hidden'); clearTimeout(flashT); flashT = setTimeout(() => f.classList.add('hidden'), 2500); }
+
+// ---------- render: auction ----------
+function render() {
+  if (tab === 'auction') renderAuction();
+}
+function renderAuction() {
+  const c = S.current, p = c && A.player(S, c.pid), lt = c && c.team != null && A.team(S, c.team);
+  const nb = A.nextBid(S);
+  const counts = { pool: 0, sold: 0, unsold: 0 }; S.players.forEach(x => counts[x.status]++);
+  const totalNeed = S.teams.length * S.settings.squad;
+  const teamsHtml = S.teams.map((t, i) => {
+    const st = A.teamStats(S, t);
+    const why = c ? A.blockReason(S, t, nb) : 'No player';
+    return `<button class="tb ${c && c.team === t.id ? 'leading' : ''}" data-bid="${esc(t.id)}" ${why ? 'disabled' : ''}>
+      <div class="top"><img src="${esc(t.logo)}" alt=""><div><div class="nm">${esc(t.name)}</div><div class="k">key ${i + 1}</div></div></div>
+      <div>Purse <b style="color:var(--gold)">${rs(st.purse)}</b> · Max ${rs(st.maxBid)}</div>
+      <div>Players ${st.count}/${S.settings.squad} · Village <span class="${st.villageNeed ? 'warn' : ''}">${st.village}/${S.settings.minVillage}</span></div>
+      <div class="act">${why ? esc(why) : 'BID ' + rs(nb)}</div></button>`;
+  }).join('');
+  const poolOpts = S.players.filter(x => x.status === 'pool').sort((a, b) => a.name.localeCompare(b.name))
+    .map(x => `<option value="${x.id}">${esc(x.name)} (${esc(x.village)})</option>`).join('');
+  $('tab-auction').innerHTML = `
+  <div class="grid">
+    <div class="card">
+      ${p ? `<img class="poster" src="${esc(p.img)}" alt="">
+        <div class="pname">${esc(p.name)}</div>
+        <div style="color:var(--mute)">${esc(p.role)} · ${esc(p.village)}</div>
+        <div style="margin-top:6px">${p.isVillage ? '<span class="badge">VILLAGE PLAYER</span> ' : ''}<span class="badge out">BASE ${rs(S.settings.base)}</span></div>`
+        : `<div class="empty">No player on the block.<br>Press <b>N</b> or “Next random player”.</div>`}
+    </div>
+    <div>
+      <div class="bidbox">
+        <div class="bidnow"><div class="l">${lt ? 'CURRENT BID' : 'BASE PRICE'}</div><div class="v">${c ? rs(c.bid) : '—'}</div></div>
+        <div class="card lead">${lt ? `<div class="hint">LEADING</div><img src="${esc(lt.logo)}" alt=""><div style="font-size:24px;font-weight:700">${esc(lt.name)}</div>` : `<div class="hint">${c ? 'Waiting for first bid' : ''}</div>`}</div>
+      </div>
+      <div class="row">
+        <button class="btn gold big" id="bNext">Next random player (N)</button>
+        <button class="btn green big" id="bSold" ${c && c.team != null ? '' : 'disabled'}>SOLD (S)</button>
+        <button class="btn red big" id="bUnsold" ${c ? '' : 'disabled'}>UNSOLD (U)</button>
+        <button class="btn big" id="bUndo" ${c && c.history.length ? '' : 'disabled'}>Undo bid (Z)</button>
+      </div>
+      <div id="flash" class="hidden" style="margin-top:10px;background:#b71c1c;padding:8px 12px;border-radius:8px;font-size:20px"></div>
+      <div class="teams">${teamsHtml}</div>
+      <div class="row card" style="margin-top:14px">
+        <b>Custom bid:</b>
+        <select id="cbTeam">${S.teams.map(t => `<option value="${esc(t.id)}">${esc(t.name)}</option>`).join('')}</select>
+        <input id="cbAmt" type="number" step="10" min="${S.settings.base}" placeholder="₹ amount" style="width:120px">
+        <button class="btn gold" id="cbGo" ${c ? '' : 'disabled'}>Place bid</button>
+        <span class="hint">Next step: ${c ? '+' + A.inc(c.bid) : '—'}</span>
+        <span style="flex:1"></span>
+        <b>Pick player:</b><select id="pick"><option value="">— choose —</option>${poolOpts}</select>
+      </div>
+    </div>
+    <div>
+      <div class="card">
+        <div style="font-weight:700;color:var(--gold);margin-bottom:6px">PROJECTOR SHOWS</div>
+        <div class="row" style="margin-top:0">
+          ${[['live', 'Live bid'], ['teams', 'All purses'], ['idle', 'APL logo']].map(([m, l]) => `<button class="btn ${S.screen.mode === m ? 'on' : ''}" data-screen="${m}">${l}</button>`).join('')}
+        </div>
+        <select id="squadSel" style="margin-top:8px;width:100%"><option value="">Show a team squad…</option>${S.teams.map(t => `<option value="${esc(t.id)}" ${S.screen.mode === 'squad' && S.screen.team === t.id ? 'selected' : ''}>${esc(t.name)}</option>`).join('')}</select>
+      </div>
+      <div class="card" style="margin-top:12px">
+        <div class="stat"><span>Round</span><b>${S.round}</b></div>
+        <div class="stat"><span>Left in pool</span><b>${counts.pool}</b></div>
+        <div class="stat"><span>Sold</span><b>${counts.sold} / ${totalNeed}</b></div>
+        <div class="stat"><span>Unsold</span><b>${counts.unsold}</b></div>
+        <button class="btn" id="bRound" style="margin-top:8px;width:100%">Start unsold round</button>
+      </div>
+      <div class="card log" style="margin-top:12px">
+        <div style="font-weight:700;color:var(--gold)">LOG</div>
+        ${S.log.map(l => `<div><span>${esc(l.text)}</span>${l.undo != null && A.player(S, l.undo) && A.player(S, l.undo).status !== 'pool' ? `<button data-revert="${l.undo}">undo</button>` : ''}</div>`).join('') || '<div class="hint">Nothing yet</div>'}
+      </div>
+    </div>
+  </div>`;
+  $('bNext').onclick = randomPlayer; $('bSold').onclick = sold; $('bUnsold').onclick = unsold; $('bUndo').onclick = undoBid;
+  $('bRound').onclick = unsoldRound;
+  $('cbGo').onclick = () => { const v = parseInt($('cbAmt').value, 10); if (!v) return; bid($('cbTeam').value, v); };
+  $('pick').onchange = e => { if (e.target.value) startPlayer(Number(e.target.value)); };
+  $('squadSel').onchange = e => { if (e.target.value) setScreen('squad', e.target.value); };
+  document.querySelectorAll('[data-bid]').forEach(b => b.onclick = () => bid(b.dataset.bid));
+  document.querySelectorAll('[data-screen]').forEach(b => b.onclick = () => setScreen(b.dataset.screen));
+  document.querySelectorAll('[data-revert]').forEach(b => b.onclick = () => revert(Number(b.dataset.revert)));
+}
+
+// ---------- players tab ----------
+function renderPlayers() {
+  const teamOpts = v => `<option value="">—</option>` + S.teams.map(t => `<option value="${esc(t.id)}" ${v === t.id ? 'selected' : ''}>${esc(t.short)}</option>`).join('');
+  $('tab-players').innerHTML = `
+  <div class="row" style="margin-top:0"><b style="font-size:24px">Players (${S.players.length})</b><span class="hint">Edits save straight away. Tick “Village” for Ansalo players.</span>
+    <span style="flex:1"></span><input id="pf" placeholder="Search name or village"><button class="btn gold" id="addP">+ Add player</button></div>
+  <div style="max-height:calc(100vh - 170px);overflow:auto;margin-top:10px">
+  <table><thead><tr><th></th><th>Name</th><th>Village / address</th><th>Role</th><th>Stars</th><th>Village?</th><th>Status</th><th>Team</th><th>Price</th><th>Poster file</th></tr></thead><tbody>
+  ${S.players.map(p => `<tr data-row="${esc(p.name + ' ' + p.village).toLowerCase()}">
+    <td><img src="${esc(p.img)}" alt=""></td>
+    <td><input data-p="${p.id}" data-f="name" value="${esc(p.name)}"></td>
+    <td><input data-p="${p.id}" data-f="village" value="${esc(p.village)}" style="width:130px"></td>
+    <td><input data-p="${p.id}" data-f="role" value="${esc(p.role)}" style="width:210px"></td>
+    <td><input type="number" step="0.5" min="0" max="5" data-p="${p.id}" data-f="rating" value="${p.rating || 0}" style="width:60px"></td>
+    <td><input type="checkbox" data-p="${p.id}" data-f="isVillage" ${p.isVillage ? 'checked' : ''}></td>
+    <td><select data-p="${p.id}" data-f="status">${['pool', 'sold', 'unsold'].map(o => `<option ${p.status === o ? 'selected' : ''}>${o}</option>`).join('')}</select></td>
+    <td><select data-p="${p.id}" data-f="team">${teamOpts(p.team)}</select></td>
+    <td><input type="number" data-p="${p.id}" data-f="price" value="${p.price}" style="width:80px"></td>
+    <td><input data-p="${p.id}" data-f="img" value="${esc(p.img)}" style="width:150px"></td></tr>`).join('')}
+  </tbody></table></div>`;
+  document.querySelectorAll('#tab-players [data-p]').forEach(el => el.onchange = () => {
+    const p = A.player(S, Number(el.dataset.p)), f = el.dataset.f;
+    p[f] = el.type === 'checkbox' ? el.checked : el.type === 'number' ? Number(el.value) : (f === 'team' ? (el.value || null) : el.value);
+    A.save(S);
+  });
+  $('pf').oninput = e => { const q = e.target.value.toLowerCase(); document.querySelectorAll('#tab-players tr[data-row]').forEach(r => r.style.display = r.dataset.row.includes(q) ? '' : 'none'); };
+  $('addP').onclick = () => {
+    const name = prompt('Player name?'); if (!name) return;
+    const village = prompt('Village / address?', 'Ansalo') || '';
+    const id = Math.max(1000, ...S.players.map(p => p.id)) + 1;
+    S.players.push({ id, name, village, role: 'Allrounder', img: 'img/apl.png', rating: 0, isVillage: village.trim().toLowerCase() === 'ansalo', status: 'pool', team: null, price: 0, round: 0 });
+    A.save(S); renderPlayers();
+  };
+}
+
+// ---------- teams tab ----------
+function renderTeams() {
+  $('tab-teams').innerHTML = `<div class="hint" style="margin-bottom:10px">Leaders are not auctioned. Purse adjustment adds or removes money from a team (use minus for a penalty).</div>
+  <div style="display:grid;grid-template-columns:repeat(auto-fill,minmax(360px,1fr));gap:12px">
+  ${S.teams.map(t => { const st = A.teamStats(S, t); return `<div class="card">
+    <div class="top" style="display:flex;gap:10px;align-items:center"><img src="${esc(t.logo)}" style="width:64px;height:64px;border-radius:50%;object-fit:cover" alt="">
+    <div style="flex:1"><input data-t="${esc(t.id)}" data-f="name" value="${esc(t.name)}" style="width:100%"></div></div>
+    <div class="row">Short <input data-t="${esc(t.id)}" data-f="short" value="${esc(t.short)}" style="width:80px"> Colour <input type="color" data-t="${esc(t.id)}" data-f="color" value="${esc(t.color)}"></div>
+    <div class="row">Leaders <input data-t="${esc(t.id)}" data-f="leaders" value="${esc(t.leaders.map(l => l.name).join(', '))}" style="flex:1"></div>
+    <div class="row">Purse adjustment <input type="number" data-t="${esc(t.id)}" data-f="adjust" value="${t.adjust || 0}" style="width:100px"></div>
+    <div class="row">Logo file <input data-t="${esc(t.id)}" data-f="logo" value="${esc(t.logo)}" style="flex:1"></div>
+    <div class="hint" style="margin-top:8px">Spent ${rs(st.spent)} · Left ${rs(st.purse)} · ${st.count} players · village ${st.village}</div>
+    <div style="margin-top:6px;font-size:16px">${st.bought.map(p => esc(p.name) + ' ' + rs(p.price)).join(' · ') || '<span class="hint">No players yet</span>'}</div>
+  </div>`; }).join('')}</div>`;
+  document.querySelectorAll('#tab-teams [data-t]').forEach(el => el.onchange = () => {
+    const t = A.team(S, el.dataset.t), f = el.dataset.f;
+    if (f === 'leaders') {
+      const names = el.value.split(',').map(x => x.trim()).filter(Boolean);
+      t.leaders = names.map(n => t.leaders.find(l => l.name === n) || { name: n, role: '', img: '' });
+    } else t[f] = el.type === 'number' ? Number(el.value) : el.value;
+    A.save(S);
+  });
+}
+
+// ---------- settings tab ----------
+function download(name, text, type) { const a = document.createElement('a'); a.href = URL.createObjectURL(new Blob([text], { type })); a.download = name; a.click(); }
+function renderSettings() {
+  const st = S.settings;
+  $('tab-settings').innerHTML = `<div style="display:grid;grid-template-columns:repeat(auto-fill,minmax(380px,1fr));gap:14px">
+  <div class="card"><b style="color:var(--gold)">RULES</b>
+    ${[['budget', 'Budget per team'], ['base', 'Base price'], ['squad', 'Players to buy per team (without leaders)'], ['minVillage', 'Minimum village players per team']].map(([k, l]) => `<div class="row">${l}<span style="flex:1"></span><input type="number" data-s="${k}" value="${st[k]}" style="width:100px"></div>`).join('')}
+    <div class="row">Title <span style="flex:1"></span><input data-s="title" value="${esc(st.title)}"></div>
+    <div class="row">Subtitle <span style="flex:1"></span><input data-s="subtitle" value="${esc(st.subtitle)}"></div>
+    <div class="hint" style="margin-top:10px">Bid steps: up to ₹300 +10, ₹300–600 +20, ₹600–1000 +30, above ₹1000 +50. A team's max bid always keeps ₹${st.base} for each empty slot, and a team that still needs village players can't fill its last slots with outsiders.</div>
+  </div>
+  <div class="card"><b style="color:var(--gold)">BACKUP</b>
+    <div class="hint">Everything auto-saves in this browser. Take a backup every few players in case the laptop restarts.</div>
+    <div class="row"><button class="btn gold" id="exJ">Download backup (.json)</button><label class="btn">Restore backup<input type="file" id="imJ" accept=".json" class="hidden"></label></div>
+    <div class="row"><button class="btn" id="exC">Download squads (.csv for Excel)</button></div>
+    <div class="row"><button class="btn red" id="reset">Reset whole auction</button></div>
+  </div></div>`;
+  document.querySelectorAll('[data-s]').forEach(el => el.onchange = () => { S.settings[el.dataset.s] = el.type === 'number' ? Number(el.value) : el.value; A.save(S); });
+  $('exJ').onclick = () => download('apl-auction-backup-' + new Date().toISOString().slice(0, 16).replace(/[:T]/g, '-') + '.json', JSON.stringify(S), 'application/json');
+  $('imJ').onchange = e => { const f = e.target.files[0]; if (!f) return; f.text().then(t => { try { const n = JSON.parse(t); if (!n.teams || !n.players) throw 0; S = n; A.save(S); alert('Backup restored'); renderSettings(); } catch (x) { alert('That file is not an APL backup'); } }); };
+  $('exC').onclick = () => {
+    const rows = [['Team', 'Type', 'Player', 'Village', 'Role', 'Price']];
+    S.teams.forEach(t => { t.leaders.forEach(l => rows.push([t.name, 'Leader', l.name, '', l.role, ''])); A.teamStats(S, t).bought.forEach(p => rows.push([t.name, 'Player', p.name, p.village, p.role, p.price])); rows.push([t.name, 'Purse left', '', '', '', A.teamStats(S, t).purse]); });
+    S.players.filter(p => p.status !== 'sold').forEach(p => rows.push(['', p.status, p.name, p.village, p.role, '']));
+    download('apl-squads.csv', '\ufeff' + rows.map(r => r.map(v => '"' + String(v).replace(/"/g, '""') + '"').join(',')).join('\n'), 'text/csv');
+  };
+  $('reset').onclick = () => { if (prompt('Type RESET to clear all sales and start again') === 'RESET') { S = A.freshState(); A.save(S); alert('Auction reset'); renderSettings(); } };
+}
+
+// ---------- tabs, keys, sync ----------
+document.querySelectorAll('#tabs button').forEach(b => b.onclick = () => {
+  tab = b.dataset.tab;
+  document.querySelectorAll('#tabs button').forEach(x => x.classList.toggle('on', x === b));
+  ['auction', 'players', 'teams', 'settings'].forEach(t => $('tab-' + t).classList.toggle('hidden', t !== tab));
+  ({ auction: renderAuction, players: renderPlayers, teams: renderTeams, settings: renderSettings })[tab]();
+});
+$("openSquad").onclick = () => window.open("squad.html", "aplsquad", "width=760,height=950");
+$("openRoster").onclick = () => window.open("roster.html", "aplroster", "width=1280,height=720");
+$("openScreen").onclick = () => window.open('index.html', 'aplscreen', 'width=1280,height=720');
+document.addEventListener('keydown', e => {
+  if (tab !== 'auction' || /INPUT|SELECT|TEXTAREA/.test(document.activeElement.tagName)) return;
+  const k = e.key.toLowerCase();
+  if (k === 'n') randomPlayer(); else if (k === 's') sold(); else if (k === 'u') unsold(); else if (k === 'z') undoBid();
+  else if (/^[1-9]$/.test(k) && S.teams[Number(k) - 1]) bid(S.teams[Number(k) - 1].id);
+});
+A.onChange(n => { if (n.seq !== S.seq) { S = n; render(); } });
+render();
+</script>
+</body>
+</html>
