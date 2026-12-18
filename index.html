@@ -130,12 +130,12 @@ canvas#fx{position:absolute;inset:0;pointer-events:none}
 <canvas id="fx"></canvas>
 <div id="start">Click anywhere to start the projector screen<small>Turns on full screen and sound. Press F to toggle full screen.</small></div>
 <script>window.APL_KEY='apl_public_cache';</script>
-<script src="data.js"></script>
-<script src="core.js"></script>
+<script src="data.js?v=1797617012"></script>
+<script src="core.js?v=1797617012"></script>
 <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
 <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-database-compat.js"></script>
-<script src="fb.js"></script>
-<script src="net.js"></script>
+<script src="fb.js?v=1797617012"></script>
+<script src="net.js?v=1797617012"></script>
 <script>
 const A = window.APL;
 let S = A.load(), lastEvt = null, lastKey = '';
@@ -285,5 +285,5 @@ lastEvt = S.event && S.event.ts; // don't replay the last sound when the screen 
 A.onChange(n => { if (n.__first) lastEvt = n.event && n.event.ts; if (n.seq !== S.seq || n.__first) { S = n; render(); } });
 render();
 </script>
-</body>
+<script>window.APL_BUILD="1797617012";setInterval(function(){fetch("version.json?t="+Date.now(),{cache:"no-store"}).then(function(r){return r.json()}).then(function(v){if(v.build&&v.build!==window.APL_BUILD)location.reload()}).catch(function(){})},60000);</script></body>
 </html>
