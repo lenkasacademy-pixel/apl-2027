@@ -79,6 +79,8 @@ const esc = v => String(v ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt
 const q = new URLSearchParams(location.search), PRINT = q.has('print');
 if (PRINT) document.body.classList.add('print');
 let S = A.load(), page = Number(q.get('page') || 0), auto = null;
+if (q.has('clean')) document.write('<style>.nav{display:none}</style>');
+if (q.has('auto')) auto = setInterval(() => { page++; render(); }, 8000);
 
 const RAT = {}; (window.APL_DATA.players || []).forEach(p => RAT[p.id] = p.rating || 0);
 const rating = p => Number(p.rating ?? RAT[p.id] ?? 0);

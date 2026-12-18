@@ -98,6 +98,30 @@ canvas#fx{position:absolute;inset:0;pointer-events:none}
 .ring img{width:170px;height:170px;border-radius:50%;object-fit:cover;border:4px solid #ffd666;box-shadow:0 10px 24px rgba(0,0,0,.3);animation:rise .6s ease-out both}
 #start{position:fixed;inset:0;background:rgba(0,0,0,.85);color:#fff;display:flex;flex-direction:column;align-items:center;justify-content:center;font-family:Inter,sans-serif;font-size:40px;cursor:pointer;z-index:9;gap:10px}
 #start small{font-size:24px;color:#aaa}
+
+/* extra shows */
+.topg{position:absolute;left:50px;right:50px;top:180px;bottom:40px;display:grid;grid-template-columns:repeat(4,minmax(0,1fr));grid-template-rows:repeat(2,minmax(0,1fr));gap:22px}
+.tt{position:relative;overflow:hidden}
+.tt>img.ph{position:absolute;left:0;right:0;bottom:0;margin:auto;width:100%;height:78%;object-fit:contain;object-position:center bottom}
+.tt .rk{position:absolute;left:14px;top:10px;font-size:60px;font-weight:700;line-height:1;z-index:1}
+.tt .tl{position:absolute;right:12px;top:12px;width:64px;height:64px;border-radius:50%;object-fit:cover;border:3px solid #ffd666;z-index:1}
+.tt .ft{position:absolute;left:0;right:0;bottom:0;padding:40px 16px 12px;background:linear-gradient(transparent,#0f3497 55%);text-align:center;z-index:1}
+.tt .ft b{display:block;font-size:56px;line-height:1}.tt .ft span{font-size:28px;font-weight:600;color:#ffe08a;text-transform:uppercase}
+.poolg{position:absolute;left:50px;right:50px;top:180px;bottom:30px;display:grid;gap:12px}
+.pp{position:relative;overflow:hidden;border-radius:10px}
+.pp img{position:absolute;left:0;right:0;bottom:0;margin:auto;width:100%;height:100%;object-fit:contain;object-position:center bottom}
+.pp span{position:absolute;left:0;right:0;bottom:0;padding:14px 4px 4px;background:linear-gradient(transparent,#0f3497 60%);text-align:center;font-size:18px;font-weight:600;color:#ffe08a;text-transform:uppercase;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.pp.v:after{content:"V";position:absolute;left:5px;top:5px;width:22px;height:22px;border-radius:50%;background:#ff7a1a;color:#fff;font-size:14px;display:flex;align-items:center;justify-content:center}
+.rules{position:absolute;left:120px;right:120px;top:230px;display:grid;grid-template-columns:1fr 1fr;gap:30px}
+.rules .tile{padding:30px 36px}
+.rules h3{margin:0 0 18px;font-size:52px}
+.rules li{font-family:Inter,sans-serif;font-size:40px;line-height:1.7;color:#fff}
+.rules li b{color:#ffd666}
+.inc{display:grid;grid-template-columns:1fr auto;gap:26px 40px;font-size:60px;font-weight:600}
+.inc b{color:#0d2f8a}
+.msgv{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:30px;padding:0 120px;text-align:center}
+.msgv h1{margin:0;font-size:130px;line-height:1.05;font-weight:700}
+.cd{font-size:300px;font-weight:700;line-height:1;font-variant-numeric:tabular-nums}
 @media (prefers-reduced-motion: reduce){*{animation:none!important}}
 </style>
 </head>
@@ -114,7 +138,8 @@ canvas#fx{position:absolute;inset:0;pointer-events:none}
 <script src="net.js"></script>
 <script>
 const A = window.APL;
-let S = A.load(), lastEvt = null;
+let S = A.load(), lastEvt = null, lastKey = '';
+const PREVIEW = new URLSearchParams(location.search).has('preview');
 const $ = id => document.getElementById(id);
 const esc = v => String(v ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const rs = n => '₹' + Number(n).toLocaleString('en-IN');
@@ -202,10 +227,49 @@ function vIdle() {
   <div class="ring">${S.teams.map((t, i) => `<img src="${esc(t.logo)}" alt="" style="animation-delay:${i * .12}s">`).join('')}</div></div>`;
 }
 
+const photo = src => String(src || '').replace('img/p/p', 'img/c/c').replace(/\.jpg$/, '.webp');
+function vTop() {
+  const top = S.players.filter(p => p.status === 'sold').sort((a, b) => b.price - a.price).slice(0, 8);
+  if (!top.length) return header('TOP BUYS') + `<div class="msgv"><h1 class="gold" style="font-size:90px">No players sold yet</h1></div>`;
+  return header('TOP BUYS') + `<div class="topg">${top.map((p, i) => { const t = A.team(S, p.team); return `<div class="tile tt rise" style="animation-delay:${i * .08}s">
+    <div class="rk gold">#${i + 1}</div>${t ? `<img class="tl" src="${esc(t.logo)}" alt="">` : ''}<img class="ph" src="${esc(photo(p.img))}" alt="">
+    <div class="ft"><b class="gold">₹${p.price}</b><span>${esc(p.name)}</span></div></div>`; }).join('')}</div>`;
+}
+function vPool() {
+  const list = S.players.filter(p => p.status === 'pool').sort((a, b) => (b.isVillage - a.isVillage) || a.name.localeCompare(b.name));
+  if (!list.length) return header('PLAYERS LEFT') + `<div class="msgv"><h1 class="gold" style="font-size:90px">All players have been called</h1></div>`;
+  const n = list.length, cols = n > 60 ? 12 : n > 40 ? 10 : n > 24 ? 8 : n > 12 ? 6 : 4, rows = Math.ceil(n / cols);
+  return header(`PLAYERS LEFT · ${n}`) + `<div class="poolg" style="grid-template-columns:repeat(${cols},minmax(0,1fr));grid-template-rows:repeat(${rows},minmax(0,1fr))">${list.map(p => `<div class="tile pp ${p.isVillage ? 'v' : ''}"><img src="${esc(photo(p.img))}" alt=""><span>${esc(p.name)}</span></div>`).join('')}</div>`;
+}
+function vRules() {
+  const st = S.settings;
+  return header('AUCTION RULES') + `<div class="rules">
+    <div class="tile"><h3 class="gold">THE BASICS</h3><ul>
+      <li>Purse per team: <b>₹${st.budget}</b></li><li>Base price: <b>₹${st.base}</b></li>
+      <li>Squad: <b>${st.squad} players</b> + 2 leaders</li><li>At least <b>${st.minVillage} village players</b> (Ansalo)</li>
+      <li>Max <b>3 bidders</b> per team</li><li>Players come up in <b>random order</b></li></ul></div>
+    <div class="cream" style="padding:30px 40px;border-radius:16px"><h3 style="margin:0 0 20px;font-size:40px;color:#0d2f8a">BID STEPS</h3>
+      <div class="inc"><span>₹100 – 300</span><b>+10</b><span>₹300 – 600</span><b>+20</b><span>₹600 – 1000</span><b>+30</b><span>₹1000 and above</span><b>+50</b></div></div></div>`;
+}
+function vMsg() {
+  return bg() + `<div class="badge">APL</div><div class="msgv"><h1 class="gold">${esc(S.screen.text || '')}</h1><h2 style="margin:0;font-size:40px;letter-spacing:8px;color:#ffe08a">APL 2027 · PLAYER AUCTION</h2></div>`;
+}
+function vCountdown() {
+  const left = Math.max(0, Math.round(((S.screen.until || 0) - Date.now()) / 1000));
+  const mm = String(Math.floor(left / 60)).padStart(2, '0'), ss = String(left % 60).padStart(2, '0');
+  return bg() + `<div class="badge">APL</div><div class="msgv"><h2 style="margin:0;font-size:60px;letter-spacing:8px;color:#ffe08a">${esc(S.screen.text || 'STARTS IN')}</h2>
+    <div class="cd gold" id="cdv">${left ? mm + ':' + ss : "LET'S GO!"}</div>
+    <div class="ring">${S.teams.map(t => `<img src="${esc(t.logo)}" alt="" style="width:120px;height:120px">`).join('')}</div></div>`;
+}
+function vRoster() { return `<iframe src="roster.html?auto=1&clean=1" style="position:absolute;inset:0;width:1920px;height:1080px;border:0" title="Roster"></iframe>`; }
+setInterval(() => { if (S.screen.mode === 'countdown') { const el = $('cdv'); const left = Math.max(0, Math.round(((S.screen.until || 0) - Date.now()) / 1000)); if (el) el.textContent = left ? String(Math.floor(left / 60)).padStart(2, '0') + ':' + String(left % 60).padStart(2, '0') : "LET'S GO!"; } }, 500);
+
 function render() {
-  const e = S.event, fresh = e && e.ts !== lastEvt; lastEvt = e && e.ts;
+  const e = S.event, fresh = e && e.ts !== lastEvt && !e.quiet && !PREVIEW; lastEvt = e && e.ts;
+  const key = S.screen.mode + '|' + (S.screen.team || '') + '|' + (S.screen.until || '');
+  if ((S.screen.mode === 'roster' || S.screen.mode === 'squad') && key === lastKey) return; lastKey = key;
   const m = S.screen.mode;
-  const html = m === 'live' ? vLive(fresh && e.type === 'bid') : m === 'sold' ? vSold() : m === 'unsold' ? vUnsold() : m === 'teams' ? vTeams() : m === 'squad' ? vSquad() : vIdle();
+  const html = m === 'live' ? vLive(fresh && e.type === 'bid') : m === 'sold' ? vSold() : m === 'unsold' ? vUnsold() : m === 'teams' ? vTeams() : m === 'squad' ? vSquad() : m === 'top' ? vTop() : m === 'pool' ? vPool() : m === 'rules' ? vRules() : m === 'msg' ? vMsg() : m === 'countdown' ? vCountdown() : m === 'roster' ? vRoster() : vIdle();
   $('stage').innerHTML = html;
   if (fresh) {
     if (e.type === 'bid') play('bid');
@@ -214,7 +278,8 @@ function render() {
     else if (e.type === 'unsold') { parts = []; play('unsold'); }
   }
 }
-$('start').onclick = () => { ac().resume(); document.documentElement.requestFullscreen && document.documentElement.requestFullscreen().catch(() => {}); $('start').remove(); };
+if (PREVIEW) { $('start').remove(); }
+else $('start').onclick = () => { ac().resume(); document.documentElement.requestFullscreen && document.documentElement.requestFullscreen().catch(() => {}); $('start').remove(); };
 addEventListener('keydown', e => { if (e.key.toLowerCase() === 'f') { document.fullscreenElement ? document.exitFullscreen() : document.documentElement.requestFullscreen(); } });
 lastEvt = S.event && S.event.ts; // don't replay the last sound when the screen opens
 A.onChange(n => { if (n.__first) lastEvt = n.event && n.event.ts; if (n.seq !== S.seq || n.__first) { S = n; render(); } });

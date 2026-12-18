@@ -60,11 +60,87 @@ td img{width:44px;height:52px;object-fit:cover;object-position:top;border-radius
 .empty{padding:40px;text-align:center;color:var(--mute);font-size:24px}
 .warn{color:#ffb74d}
 .hidden{display:none}
+
+/* ===== premium control room ===== */
+body{font-size:16px;background:radial-gradient(ellipse 90% 70% at 50% -10%,#3c7cf0 0,#1f56d6 28%,#1440b0 55%,#0a2470 100%) fixed}
+header{background:linear-gradient(180deg,#0a2470,#0d2f8a);border-bottom:2px solid rgba(255,214,102,.8);box-shadow:0 6px 24px rgba(0,0,0,.35);padding:10px 20px;position:sticky;top:0;z-index:5}
+header h1{font-size:30px;letter-spacing:1px;background:linear-gradient(180deg,#fff6cf,#ffd666 55%,#f0a800);-webkit-background-clip:text;color:transparent}
+.logo{width:46px;height:46px;border-radius:50%;background:linear-gradient(135deg,#ffd76a,#f7b928 45%,#c47a00);display:flex;align-items:center;justify-content:center;font-family:Oswald;font-weight:700;font-size:17px;color:#0a1f5c;box-shadow:0 0 0 3px rgba(255,255,255,.2)}
+.tabs button{font-size:16px;border-radius:20px;padding:7px 16px}
+.tabs button.on{background:rgba(255,214,102,.15);color:#ffe08a;box-shadow:inset 0 0 0 1px rgba(255,214,102,.6)}
+.btn{font-size:15px;padding:9px 14px;border-radius:10px;background:rgba(255,255,255,.08);border:1px solid rgba(255,255,255,.25);backdrop-filter:blur(6px)}
+.btn:not(:disabled):hover{border-color:#ffd666}
+.btn.gold{background:linear-gradient(180deg,#fff4c9,#ffd666);color:#0d2f8a;border:0;box-shadow:0 6px 16px rgba(255,214,102,.25)}
+.btn.green{background:linear-gradient(180deg,#43c96b,#1f9d55);border:0;box-shadow:0 6px 16px rgba(31,157,85,.35)}
+.btn.red{background:linear-gradient(180deg,#ef5350,#b71c1c);border:0}
+.glass{background:linear-gradient(160deg,rgba(47,109,240,.55),rgba(18,58,163,.55));border:1px solid rgba(255,214,102,.35);border-radius:16px;box-shadow:inset 0 1px 0 rgba(255,255,255,.12),0 10px 30px rgba(0,0,0,.25);backdrop-filter:blur(8px)}
+.ttl{font-family:Oswald;font-weight:600;letter-spacing:2px;color:#ffe08a;font-size:15px;display:flex;align-items:center;gap:8px;margin-bottom:10px}
+.ttl .x{margin-left:auto;font-family:Inter;letter-spacing:0;color:#b7ccf5;font-size:12px;font-weight:600}
+.room{display:grid;grid-template-columns:300px minmax(0,1fr) 330px;gap:16px;align-items:start}
+.pcard{position:relative;overflow:hidden;padding:0}
+.pcard .ph{position:relative;height:300px;background:radial-gradient(circle at 50% 30%,#3c7cf0,#123aa3 70%);border-bottom:3px solid #ffd666;overflow:hidden}
+.pcard .ph:before{content:"";position:absolute;inset:0;background:repeating-linear-gradient(135deg,rgba(255,255,255,.05) 0 6px,transparent 6px 14px)}
+.pcard .ph img{position:absolute;left:0;right:0;bottom:0;margin:auto;height:100%;width:100%;object-fit:contain;object-position:center bottom}
+.pcard .vtag{position:absolute;left:10px;top:10px;background:#ff7a1a;color:#fff;font-family:Oswald;font-size:14px;padding:2px 8px;border-radius:4px;letter-spacing:1px}
+.pcard .bd{padding:12px 14px 14px}
+.pcard .nm{font-family:Oswald;font-weight:700;font-size:38px;line-height:1;text-transform:uppercase;background:linear-gradient(180deg,#fff6cf,#ffd666 55%,#f0a800);-webkit-background-clip:text;color:transparent}
+.pcard .rl{color:#dce8ff;font-size:15px;margin-top:4px}
+.stars{color:#ffd666;font-size:20px;letter-spacing:2px;margin-top:6px}.stars i{font-style:normal;color:rgba(255,255,255,.2)}
+.pcard .none{padding:60px 20px;text-align:center;color:#dce8ff;font-size:18px;line-height:1.5}
+.kbd{display:inline-block;min-width:22px;padding:1px 6px;border-radius:5px;background:rgba(0,0,0,.25);border:1px solid rgba(255,255,255,.3);font:700 12px Inter;color:#fff;text-align:center;margin-left:6px;vertical-align:middle}
+.btn.gold .kbd{background:rgba(13,47,138,.12);border-color:rgba(13,47,138,.35);color:#0d2f8a}
+.bidbar{display:grid;grid-template-columns:minmax(0,1fr) 250px;gap:14px}
+.bidnow{border-radius:16px;padding:14px 22px;display:flex;align-items:center;gap:18px;box-shadow:0 10px 30px rgba(0,0,0,.25)}
+.bidnow .ic{width:72px;height:72px;border-radius:50%;background:#1f56d6;color:#ffe08a;display:flex;align-items:center;justify-content:center;font:700 40px Oswald;flex:none}
+.bidnow .l{font:600 14px Inter;letter-spacing:3px}
+.bidnow .v{font:700 96px/0.9 Oswald}
+.bidnow .nx{font:600 14px Inter;opacity:.8}
+.leadc{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:6px;text-align:center;padding:12px}
+.leadc img{width:84px;height:84px;border-radius:50%;object-fit:cover;border:3px solid #ffd666;box-shadow:0 6px 16px rgba(0,0,0,.3)}
+.leadc .t{font:700 22px Oswald;color:#ffe08a;line-height:1.05}
+.actions{display:grid;grid-template-columns:2fr 1.3fr 1.3fr;gap:10px;margin-top:14px}
+.actions .big{font-size:20px;padding:14px 10px;font-family:Oswald;letter-spacing:1px}
+.subacts{display:flex;gap:8px;margin-top:10px;flex-wrap:wrap}
+.subacts .btn{flex:1}
+.teams{grid-template-columns:repeat(4,minmax(0,1fr));gap:12px}
+.tb{position:relative;overflow:hidden;border:1px solid rgba(255,214,102,.35);border-radius:14px;padding:12px 12px 10px;background:linear-gradient(160deg,rgba(47,109,240,.7),rgba(18,58,163,.7));box-shadow:0 8px 20px rgba(0,0,0,.2);font-size:14px;transition:transform .12s, box-shadow .12s}
+.tb:before{content:"";position:absolute;left:0;top:0;bottom:0;width:5px;background:var(--tc,#ffd666)}
+.tb:not(:disabled):hover{transform:translateY(-2px);box-shadow:0 12px 26px rgba(0,0,0,.3);border-color:#ffd666}
+.tb.leading{box-shadow:0 0 0 3px #ffd666,0 12px 26px rgba(0,0,0,.3);background:linear-gradient(160deg,#4d84f5,#2a5fe0)}
+.tb .nm{font:700 17px Oswald;letter-spacing:.5px}
+.tb .k{font-size:11px}
+.tb .act{border-radius:8px;font:700 20px Oswald;letter-spacing:1px;background:linear-gradient(180deg,#fff4c9,#ffd666)}
+.tb:disabled{opacity:.75}.tb:disabled .act{background:rgba(0,0,0,.25);font:600 14px Inter;letter-spacing:0}
+.tools{display:flex;gap:10px;flex-wrap:nowrap;align-items:center;margin-top:14px;padding:12px 14px}
+.tools b{font:600 14px Oswald;letter-spacing:1px;color:#ffe08a}
+/* projector column */
+.onair{display:inline-flex;align-items:center;gap:6px;background:#c62828;color:#fff;font:700 11px Inter;letter-spacing:1px;padding:3px 8px;border-radius:4px}
+.onair:before{content:"";width:7px;height:7px;border-radius:50%;background:#fff;animation:blink 1.2s infinite}
+@keyframes blink{50%{opacity:.2}}
+.pv{position:relative;width:100%;aspect-ratio:16/9;border-radius:10px;overflow:hidden;border:2px solid rgba(255,214,102,.6);background:#0a2470}
+.pv iframe{position:absolute;left:0;top:0;width:1920px;height:1080px;border:0;transform-origin:0 0;pointer-events:none}
+.pv .lbl{position:absolute;left:8px;top:8px;z-index:2}
+.shows{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:12px}
+.show{display:flex;flex-direction:column;align-items:flex-start;gap:2px;text-align:left;padding:10px 11px;border-radius:12px;background:rgba(255,255,255,.07);border:1px solid rgba(255,255,255,.18);color:#fff;font:600 14px Inter}
+.show .i{font-size:20px;line-height:1}
+.show small{font-weight:500;color:#b7ccf5;font-size:11px}
+.show:hover{border-color:#ffd666}
+.show.on{background:linear-gradient(160deg,rgba(255,214,102,.28),rgba(255,214,102,.1));border-color:#ffd666;box-shadow:0 0 0 1px #ffd666}
+.show.on small{color:#ffe08a}
+.extra{display:flex;flex-direction:column;gap:8px;margin-top:10px}
+.extra .r{display:flex;gap:6px}.extra input,.extra select{flex:1;min-width:0;font-size:14px;padding:8px;border-radius:8px;background:rgba(10,36,112,.7);border:1px solid rgba(255,255,255,.25)}
+.extra .btn{font-size:13px;padding:8px 10px;white-space:nowrap}
+.stats{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.stats div{background:rgba(0,0,0,.18);border-radius:10px;padding:8px 10px}.stats b{display:block;font:700 26px Oswald;color:#ffe08a}.stats span{font-size:12px;color:#b7ccf5;letter-spacing:1px}
+.log{max-height:330px;font-size:14px}
+.log div{border-bottom:1px solid rgba(255,255,255,.08)}
+.toast{position:fixed;left:50%;bottom:24px;transform:translateX(-50%);background:#0a2470;border:1px solid #ffd666;color:#fff;padding:10px 18px;border-radius:12px;font-weight:600;z-index:20;box-shadow:0 10px 30px rgba(0,0,0,.4)}
+@media (max-width:1300px){.room{grid-template-columns:260px minmax(0,1fr) 300px}.teams{grid-template-columns:repeat(3,minmax(0,1fr))}.bidnow .v{font-size:72px}}
 </style>
 </head>
 <body>
 <header>
-  <h1>APL 2027 · AUCTION CONTROL</h1>
+  <div class="logo">APL</div><h1>AUCTION CONTROL ROOM</h1>
   <nav class="tabs" id="tabs">
     <button data-tab="auction" class="on">Auction</button>
     <button data-tab="players">Players</button>
@@ -74,7 +150,7 @@ td img{width:44px;height:52px;object-fit:cover;object-position:top;border-radius
   <div class="spacer"></div>
   <button class="btn" id="openRoster">Open roster</button>
   <button class="btn" id="openSquad">Squad posters</button>
-  <button class="btn gold" id="openScreen">Open projector screen</button>
+  <button class="btn gold" id="openScreen">📽 Open projector screen</button>
 </header>
 <main>
   <section id="tab-auction"></section>
@@ -82,7 +158,7 @@ td img{width:44px;height:52px;object-fit:cover;object-position:top;border-radius
   <section id="tab-teams" class="hidden"></section>
   <section id="tab-settings" class="hidden"></section>
 </main>
-<script>window.APL_KEY='apl_admin_state';window.APL_ADMIN=true;</script>
+<script>window.APL_KEY='apl_admin_state';window.APL_ADMIN=true;window.APL_SCREEN_URL='index.html';</script>
 <script src="data.js"></script>
 <script src="core.js"></script>
 <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
@@ -98,7 +174,33 @@ const $ = id => document.getElementById(id);
 const esc = v => String(v ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const rs = n => '₹' + Number(n).toLocaleString('en-IN');
 
-function commit(evt) { if (evt) S.event = { ...evt, ts: Date.now() }; A.save(S); render(); }
+// ---------- undo history (every committed change can be undone) ----------
+const UNDO_KEY = A.KEY + '_undo';
+let undoStack = []; try { undoStack = JSON.parse(sessionStorage.getItem(UNDO_KEY) || '[]'); } catch (e) {}
+let lastCommitted = JSON.stringify(S);
+function pushUndo(label) { undoStack.push({ label, snap: lastCommitted }); if (undoStack.length > 40) undoStack.shift(); try { sessionStorage.setItem(UNDO_KEY, JSON.stringify(undoStack)); } catch (e) {} }
+function commit(evt, label) {
+  if (evt) S.event = { ...evt, ts: Date.now() };
+  pushUndo(label || (evt && evt.type) || 'change');
+  A.save(S); lastCommitted = JSON.stringify(S); render();
+}
+function undoLast() {
+  const u = undoStack.pop(); if (!u) { flash('Nothing to undo'); return; }
+  try { sessionStorage.setItem(UNDO_KEY, JSON.stringify(undoStack)); } catch (e) {}
+  const seq = S.seq, prev = JSON.parse(u.snap);
+  prev.seq = seq;
+  prev.event = { ...(prev.event || {}), ts: Date.now(), quiet: true };
+  S = prev; A.save(S); lastCommitted = JSON.stringify(S); render();
+  toast('Undone: ' + u.label);
+}
+function putBack() {
+  const c = S.current; if (!c) return;
+  const p = A.player(S, c.pid);
+  S.current = null; S.screen = { mode: 'idle', team: null };
+  log(`${p.name} put back in the pool`);
+  commit({ type: 'screen' }, 'put back ' + p.name);
+}
+let toastT; function toast(m) { let t = document.querySelector('.toast'); if (!t) { t = document.createElement('div'); t.className = 'toast'; document.body.appendChild(t); } t.textContent = m; t.style.display = 'block'; clearTimeout(toastT); toastT = setTimeout(() => t.style.display = 'none', 2200); }
 function log(text, undo) { S.log.unshift({ text, undo, ts: Date.now() }); S.log = S.log.slice(0, 200); }
 
 // ---------- actions ----------
@@ -107,7 +209,7 @@ function startPlayer(pid) {
   const p = A.player(S, pid); if (!p) return;
   S.current = { pid, bid: S.settings.base, team: null, history: [] };
   S.screen = { mode: 'live', team: null };
-  commit({ type: 'new', pid });
+  commit({ type: 'new', pid }, 'bring up ' + p.name);
 }
 function randomPlayer() {
   const pool = S.players.filter(p => p.status === 'pool' && (!S.current || p.id !== S.current.pid));
@@ -124,7 +226,7 @@ function bid(tid, amount) {
   c.history.push({ team: c.team, bid: c.bid });
   c.team = tid; c.bid = amount;
   S.screen = { mode: 'live', team: null };
-  commit({ type: 'bid', pid: c.pid, team: tid, price: amount });
+  commit({ type: 'bid', pid: c.pid, team: tid, price: amount }, `${t.short} bid ${rs(amount)}`);
 }
 function undoBid() {
   const c = S.current; if (!c || !c.history.length) return;
@@ -137,7 +239,7 @@ function sold() {
   p.status = 'sold'; p.team = t.id; p.price = c.bid; p.round = S.round;
   log(`${p.name} → ${t.short} ${rs(c.bid)}`, p.id);
   S.current = null; S.screen = { mode: 'sold', team: t.id };
-  commit({ type: 'sold', pid: p.id, team: t.id, price: p.price });
+  commit({ type: 'sold', pid: p.id, team: t.id, price: p.price }, `SOLD ${p.name}`);
 }
 function unsold() {
   const c = S.current; if (!c) return;
@@ -145,7 +247,7 @@ function unsold() {
   const p = A.player(S, c.pid); p.status = 'unsold'; p.round = S.round;
   log(`${p.name} unsold`, p.id);
   S.current = null; S.screen = { mode: 'unsold', team: null };
-  commit({ type: 'unsold', pid: p.id });
+  commit({ type: 'unsold', pid: p.id }, `UNSOLD ${p.name}`);
 }
 function revert(pid) {
   const p = A.player(S, pid); if (!p) return;
@@ -162,89 +264,120 @@ function unsoldRound() {
   log(`Round ${S.round} started with ${u.length} unsold players`);
   commit();
 }
-function setScreen(mode, team) { S.screen = { mode, team: team || null }; commit({ type: 'screen' }); }
+function setScreen(mode, team, extra) { S.screen = { mode, team: team || null, ...(extra || {}) }; commit({ type: 'screen' }, 'projector: ' + mode); }
 let flashT; function flash(msg) { const f = $('flash'); if (!f) return; f.textContent = msg; f.classList.remove('hidden'); clearTimeout(flashT); flashT = setTimeout(() => f.classList.add('hidden'), 2500); }
 
 // ---------- render: auction ----------
 function render() {
   if (tab === 'auction') renderAuction();
 }
+const SCREEN_URL = window.APL_SCREEN_URL || 'screen.html';
+const photo = src => String(src || '').replace('img/p/p', 'img/c/c').replace(/\.jpg$/, '.webp');
+const SHOWS = [
+  ['live', '🔴', 'Live bid', 'Player + current bid'],
+  ['teams', '💰', 'Purse board', 'All 7 teams'],
+  ['top', '🏆', 'Top buys', 'Costliest players'],
+  ['pool', '👥', 'Players left', 'Who is still to come'],
+  ['roster', '📋', 'Roster', 'Auto slideshow'],
+  ['rules', '📜', 'Rules', 'Budget & bid steps'],
+  ['idle', '⭐', 'APL logo', 'Title screen'],
+  ['countdown', '⏱', 'Countdown', 'Starts in / break'],
+];
+function stars(r) { r = Number(r || 0); if (!r) return ''; let h = ''; for (let i = 1; i <= 5; i++) h += r >= i ? '★' : r >= i - .5 ? '⯪' : '<i>★</i>'; return `<div class="stars">${h} <span style="font:600 13px Inter;color:#fff">${r}</span></div>`; }
 function renderAuction() {
+  if (!$('colMain')) {
+    $('tab-auction').innerHTML = `<div class="room">
+      <div id="colLeft"></div>
+      <div id="colMain"></div>
+      <div id="colProj">
+        <div class="glass" style="padding:14px">
+          <div class="ttl">PROJECTOR <span class="onair">ON AIR</span><span class="x" id="pvMode"></span></div>
+          <div class="pv"><iframe id="pvFrame" title="Projector preview" src="${SCREEN_URL}?preview=1"></iframe></div>
+          <div id="projBtns"></div>
+        </div>
+      </div></div>`;
+    const fitPv = () => { const f = $('pvFrame'); if (f) f.style.transform = `scale(${f.parentElement.clientWidth / 1920})`; };
+    addEventListener('resize', fitPv); setTimeout(fitPv, 0);
+  }
   const c = S.current, p = c && A.player(S, c.pid), lt = c && c.team != null && A.team(S, c.team);
   const nb = A.nextBid(S);
   const counts = { pool: 0, sold: 0, unsold: 0 }; S.players.forEach(x => counts[x.status]++);
   const totalNeed = S.teams.length * S.settings.squad;
+  // left: player + stats + log
+  $('colLeft').innerHTML = `
+    <div class="glass pcard">${p ? `<div class="ph"><img src="${esc(photo(p.img))}" alt="" onerror="this.src='${esc(p.img)}'">${p.isVillage ? '<div class="vtag">VILLAGE</div>' : ''}</div>
+      <div class="bd"><div class="nm">${esc(p.name)}</div>${stars(p.rating)}<div class="rl">${esc(p.role)} · ${esc(p.village)}</div></div>`
+      : `<div class="none">No player on the block.<br>Press <span class="kbd">N</span> for the next random player.</div>`}</div>
+    <div class="glass" style="padding:14px;margin-top:14px"><div class="ttl">AUCTION STATUS</div>
+      <div class="stats"><div><b>${S.round}</b><span>ROUND</span></div><div><b>${counts.pool}</b><span>LEFT IN POOL</span></div>
+      <div><b>${counts.sold}<small style="font-size:14px;color:#b7ccf5"> / ${totalNeed}</small></b><span>SOLD</span></div><div><b>${counts.unsold}</b><span>UNSOLD</span></div></div>
+      <button class="btn" id="bRound" style="margin-top:10px;width:100%">Start unsold round</button></div>
+    <div class="glass log" style="padding:14px;margin-top:14px;overflow:auto"><div class="ttl">LOG</div>
+      ${S.log.map(l => `<div><span>${esc(l.text)}</span>${l.undo != null && A.player(S, l.undo) && A.player(S, l.undo).status !== 'pool' ? `<button data-revert="${l.undo}">undo</button>` : ''}</div>`).join('') || '<div class="hint">Nothing yet</div>'}</div>`;
+  // main: bid + actions + teams
   const teamsHtml = S.teams.map((t, i) => {
     const st = A.teamStats(S, t);
     const why = c ? A.blockReason(S, t, nb) : 'No player';
-    return `<button class="tb ${c && c.team === t.id ? 'leading' : ''}" data-bid="${esc(t.id)}" ${why ? 'disabled' : ''}>
-      <div class="top"><img src="${esc(t.logo)}" alt=""><div><div class="nm">${esc(t.name)}</div><div class="k">key ${i + 1}</div></div></div>
-      <div>Purse <b style="color:var(--gold)">${rs(st.purse)}</b> · Max ${rs(st.maxBid)}</div>
+    return `<button class="tb ${c && c.team === t.id ? 'leading' : ''}" style="--tc:${esc(t.color)}" data-bid="${esc(t.id)}" ${why ? 'disabled' : ''}>
+      <div class="top"><img src="${esc(t.logo)}" alt=""><div><div class="nm">${esc(t.name)}</div><div class="k">Press ${i + 1}</div></div></div>
+      <div>Purse <b style="color:var(--gold)">${rs(st.purse)}</b> · Max ${rs(Math.max(0, st.maxBid))}</div>
       <div>Players ${st.count}/${S.settings.squad} · Village <span class="${st.villageNeed ? 'warn' : ''}">${st.village}/${S.settings.minVillage}</span></div>
       <div class="act">${why ? esc(why) : 'BID ' + rs(nb)}</div></button>`;
   }).join('');
   const poolOpts = S.players.filter(x => x.status === 'pool').sort((a, b) => a.name.localeCompare(b.name))
     .map(x => `<option value="${x.id}">${esc(x.name)} (${esc(x.village)})</option>`).join('');
-  $('tab-auction').innerHTML = `
-  <div class="grid">
-    <div class="card">
-      ${p ? `<img class="poster" src="${esc(p.img)}" alt="">
-        <div class="pname">${esc(p.name)}</div>
-        <div style="color:var(--mute)">${esc(p.role)} · ${esc(p.village)}</div>
-        <div style="margin-top:6px">${p.isVillage ? '<span class="badge">VILLAGE PLAYER</span> ' : ''}<span class="badge out">BASE ${rs(S.settings.base)}</span></div>`
-        : `<div class="empty">No player on the block.<br>Press <b>N</b> or “Next random player”.</div>`}
+  const last = undoStack[undoStack.length - 1];
+  $('colMain').innerHTML = `
+    <div class="bidbar">
+      <div class="bidnow cream" style="background:linear-gradient(180deg,#fff4c9,#ffe08a 60%,#f8cf5a);color:#0d2f8a"><div class="ic">₹</div>
+        <div><div class="l">${lt ? 'CURRENT BID' : 'BASE PRICE'}</div><div class="v">${c ? c.bid : '—'}</div>
+        <div class="nx">${c ? (lt ? `Next bid ${rs(nb)} (+${A.inc(c.bid)})` : 'Waiting for the opening bid') : 'Bring up a player to start'}</div></div></div>
+      <div class="glass leadc">${lt ? `<div class="hint">LEADING</div><img src="${esc(lt.logo)}" alt=""><div class="t">${esc(lt.name)}</div>` : `<div class="hint">${c ? 'No bid yet' : '—'}</div>`}</div>
     </div>
-    <div>
-      <div class="bidbox">
-        <div class="bidnow"><div class="l">${lt ? 'CURRENT BID' : 'BASE PRICE'}</div><div class="v">${c ? rs(c.bid) : '—'}</div></div>
-        <div class="card lead">${lt ? `<div class="hint">LEADING</div><img src="${esc(lt.logo)}" alt=""><div style="font-size:24px;font-weight:700">${esc(lt.name)}</div>` : `<div class="hint">${c ? 'Waiting for first bid' : ''}</div>`}</div>
-      </div>
-      <div class="row">
-        <button class="btn gold big" id="bNext">Next random player (N)</button>
-        <button class="btn green big" id="bSold" ${c && c.team != null ? '' : 'disabled'}>SOLD (S)</button>
-        <button class="btn red big" id="bUnsold" ${c ? '' : 'disabled'}>UNSOLD (U)</button>
-        <button class="btn big" id="bUndo" ${c && c.history.length ? '' : 'disabled'}>Undo bid (Z)</button>
-      </div>
-      <div id="flash" class="hidden" style="margin-top:10px;background:#b71c1c;padding:8px 12px;border-radius:8px;font-size:20px"></div>
-      <div class="teams">${teamsHtml}</div>
-      <div class="row card" style="margin-top:14px">
-        <b>Custom bid:</b>
-        <select id="cbTeam">${S.teams.map(t => `<option value="${esc(t.id)}">${esc(t.name)}</option>`).join('')}</select>
-        <input id="cbAmt" type="number" step="10" min="${S.settings.base}" placeholder="₹ amount" style="width:120px">
-        <button class="btn gold" id="cbGo" ${c ? '' : 'disabled'}>Place bid</button>
-        <span class="hint">Next step: ${c ? '+' + A.inc(c.bid) : '—'}</span>
-        <span style="flex:1"></span>
-        <b>Pick player:</b><select id="pick"><option value="">— choose —</option>${poolOpts}</select>
-      </div>
+    <div class="actions">
+      <button class="btn gold big" id="bNext">NEXT RANDOM PLAYER <span class="kbd">N</span></button>
+      <button class="btn green big" id="bSold" ${c && c.team != null ? '' : 'disabled'}>SOLD <span class="kbd">S</span></button>
+      <button class="btn red big" id="bUnsold" ${c ? '' : 'disabled'}>UNSOLD <span class="kbd">U</span></button>
     </div>
-    <div>
-      <div class="card">
-        <div style="font-weight:700;color:var(--gold);margin-bottom:6px">PROJECTOR SHOWS</div>
-        <div class="row" style="margin-top:0">
-          ${[['live', 'Live bid'], ['teams', 'All purses'], ['idle', 'APL logo']].map(([m, l]) => `<button class="btn ${S.screen.mode === m ? 'on' : ''}" data-screen="${m}">${l}</button>`).join('')}
-        </div>
-        <select id="squadSel" style="margin-top:8px;width:100%"><option value="">Show a team squad…</option>${S.teams.map(t => `<option value="${esc(t.id)}" ${S.screen.mode === 'squad' && S.screen.team === t.id ? 'selected' : ''}>${esc(t.name)}</option>`).join('')}</select>
-      </div>
-      <div class="card" style="margin-top:12px">
-        <div class="stat"><span>Round</span><b>${S.round}</b></div>
-        <div class="stat"><span>Left in pool</span><b>${counts.pool}</b></div>
-        <div class="stat"><span>Sold</span><b>${counts.sold} / ${totalNeed}</b></div>
-        <div class="stat"><span>Unsold</span><b>${counts.unsold}</b></div>
-        <button class="btn" id="bRound" style="margin-top:8px;width:100%">Start unsold round</button>
-      </div>
-      <div class="card log" style="margin-top:12px">
-        <div style="font-weight:700;color:var(--gold)">LOG</div>
-        ${S.log.map(l => `<div><span>${esc(l.text)}</span>${l.undo != null && A.player(S, l.undo) && A.player(S, l.undo).status !== 'pool' ? `<button data-revert="${l.undo}">undo</button>` : ''}</div>`).join('') || '<div class="hint">Nothing yet</div>'}
-      </div>
+    <div class="subacts">
+      <button class="btn" id="bUndo" ${c && c.history.length ? '' : 'disabled'}>↩ Undo last bid <span class="kbd">Z</span></button>
+      <button class="btn" id="bBack" ${c ? '' : 'disabled'} title="Wrong player? Send them back to the pool without marking unsold">⤺ Put player back</button>
+      <button class="btn" id="bUndoAll" ${last ? '' : 'disabled'} title="${last ? esc('Undo: ' + last.label) : ''}">⟲ Undo last action <span class="kbd">⌘Z</span></button>
     </div>
-  </div>`;
+    <div id="flash" class="hidden" style="margin-top:10px;background:#b71c1c;padding:8px 12px;border-radius:10px;font-size:16px"></div>
+    <div class="teams">${teamsHtml}</div>
+    <div class="glass tools">
+      <b>CUSTOM BID</b>
+      <select id="cbTeam">${S.teams.map(t => `<option value="${esc(t.id)}">${esc(t.name)}</option>`).join('')}</select>
+      <input id="cbAmt" type="number" step="10" min="${S.settings.base}" placeholder="₹ amount" style="width:90px">
+      <button class="btn gold" id="cbGo" ${c ? '' : 'disabled'}>Place bid</button>
+      <span style="flex:1"></span>
+      <b>PICK</b><select id="pick" style="max-width:200px"><option value="">— choose —</option>${poolOpts}</select>
+    </div>`;
+  // projector column buttons
+  const m = S.screen.mode;
+  $('pvMode').textContent = (SHOWS.find(x => x[0] === m) || ['', '', m === 'squad' ? 'Team squad' : m === 'msg' ? 'Message' : m === 'sold' ? 'SOLD' : m === 'unsold' ? 'UNSOLD' : m])[2];
+  $('projBtns').innerHTML = `<div class="shows">${SHOWS.map(([k, i, l, d]) => `<button class="show ${m === k ? 'on' : ''}" data-screen="${k}"><span class="i">${i}</span>${l}<small>${d}</small></button>`).join('')}</div>
+    <div class="extra">
+      <div class="r"><select id="squadSel"><option value="">👕 Show a team squad…</option>${S.teams.map(t => `<option value="${esc(t.id)}" ${m === 'squad' && S.screen.team === t.id ? 'selected' : ''}>${esc(t.name)}</option>`).join('')}</select></div>
+      <div class="r"><input id="msgTxt" placeholder="💬 Message, e.g. Tea break · back in 10 min" value="${m === 'msg' ? esc(S.screen.text || '') : ''}"><button class="btn ${m === 'msg' ? 'gold' : ''}" id="msgGo">Show</button></div>
+      <div class="r"><input id="cdMin" type="number" min="1" max="180" value="10" style="max-width:70px"><input id="cdTxt" placeholder="Title" value="AUCTION STARTS IN"><button class="btn" id="cdGo">Start timer</button></div>
+    </div>`;
   $('bNext').onclick = randomPlayer; $('bSold').onclick = sold; $('bUnsold').onclick = unsold; $('bUndo').onclick = undoBid;
+  $('bBack').onclick = putBack; $('bUndoAll').onclick = undoLast;
   $('bRound').onclick = unsoldRound;
   $('cbGo').onclick = () => { const v = parseInt($('cbAmt').value, 10); if (!v) return; bid($('cbTeam').value, v); };
   $('pick').onchange = e => { if (e.target.value) startPlayer(Number(e.target.value)); };
   $('squadSel').onchange = e => { if (e.target.value) setScreen('squad', e.target.value); };
+  $('msgGo').onclick = () => { const t = $('msgTxt').value.trim(); if (t) setScreen('msg', null, { text: t }); };
+  $('cdGo').onclick = () => { const n = Math.max(1, Number($('cdMin').value) || 10); setScreen('countdown', null, { until: Date.now() + n * 60000, text: $('cdTxt').value.trim() || 'STARTS IN' }); };
   document.querySelectorAll('[data-bid]').forEach(b => b.onclick = () => bid(b.dataset.bid));
-  document.querySelectorAll('[data-screen]').forEach(b => b.onclick = () => setScreen(b.dataset.screen));
+  document.querySelectorAll('[data-screen]').forEach(b => b.onclick = () => {
+    const k = b.dataset.screen;
+    if (k === 'countdown') { $('cdGo').click(); return; }
+    if (k === 'live' && !S.current) { flash('No player on the block yet'); return; }
+    setScreen(k);
+  });
   document.querySelectorAll('[data-revert]').forEach(b => b.onclick = () => revert(Number(b.dataset.revert)));
 }
 
@@ -271,7 +404,7 @@ function renderPlayers() {
   document.querySelectorAll('#tab-players [data-p]').forEach(el => el.onchange = () => {
     const p = A.player(S, Number(el.dataset.p)), f = el.dataset.f;
     p[f] = el.type === 'checkbox' ? el.checked : el.type === 'number' ? Number(el.value) : (f === 'team' ? (el.value || null) : el.value);
-    A.save(S);
+    A.save(S); lastCommitted = JSON.stringify(S);
   });
   $('pf').oninput = e => { const q = e.target.value.toLowerCase(); document.querySelectorAll('#tab-players tr[data-row]').forEach(r => r.style.display = r.dataset.row.includes(q) ? '' : 'none'); };
   $('addP').onclick = () => {
@@ -279,7 +412,7 @@ function renderPlayers() {
     const village = prompt('Village / address?', 'Ansalo') || '';
     const id = Math.max(1000, ...S.players.map(p => p.id)) + 1;
     S.players.push({ id, name, village, role: 'Allrounder', img: 'img/apl.png', rating: 0, isVillage: village.trim().toLowerCase() === 'ansalo', status: 'pool', team: null, price: 0, round: 0 });
-    A.save(S); renderPlayers();
+    A.save(S); lastCommitted = JSON.stringify(S); renderPlayers();
   };
 }
 
@@ -303,7 +436,7 @@ function renderTeams() {
       const names = el.value.split(',').map(x => x.trim()).filter(Boolean);
       t.leaders = names.map(n => t.leaders.find(l => l.name === n) || { name: n, role: '', img: '' });
     } else t[f] = el.type === 'number' ? Number(el.value) : el.value;
-    A.save(S);
+    A.save(S); lastCommitted = JSON.stringify(S);
   });
 }
 
@@ -324,16 +457,16 @@ function renderSettings() {
     <div class="row"><button class="btn" id="exC">Download squads (.csv for Excel)</button></div>
     <div class="row"><button class="btn red" id="reset">Reset whole auction</button></div>
   </div></div>`;
-  document.querySelectorAll('[data-s]').forEach(el => el.onchange = () => { S.settings[el.dataset.s] = el.type === 'number' ? Number(el.value) : el.value; A.save(S); });
+  document.querySelectorAll('[data-s]').forEach(el => el.onchange = () => { S.settings[el.dataset.s] = el.type === 'number' ? Number(el.value) : el.value; A.save(S); lastCommitted = JSON.stringify(S); });
   $('exJ').onclick = () => download('apl-auction-backup-' + new Date().toISOString().slice(0, 16).replace(/[:T]/g, '-') + '.json', JSON.stringify(S), 'application/json');
-  $('imJ').onchange = e => { const f = e.target.files[0]; if (!f) return; f.text().then(t => { try { const n = JSON.parse(t); if (!n.teams || !n.players) throw 0; S = n; A.save(S); alert('Backup restored'); renderSettings(); } catch (x) { alert('That file is not an APL backup'); } }); };
+  $('imJ').onchange = e => { const f = e.target.files[0]; if (!f) return; f.text().then(t => { try { const n = JSON.parse(t); if (!n.teams || !n.players) throw 0; S = n; A.save(S); lastCommitted = JSON.stringify(S); alert('Backup restored'); renderSettings(); } catch (x) { alert('That file is not an APL backup'); } }); };
   $('exC').onclick = () => {
     const rows = [['Team', 'Type', 'Player', 'Village', 'Role', 'Price']];
     S.teams.forEach(t => { t.leaders.forEach(l => rows.push([t.name, 'Leader', l.name, '', l.role, ''])); A.teamStats(S, t).bought.forEach(p => rows.push([t.name, 'Player', p.name, p.village, p.role, p.price])); rows.push([t.name, 'Purse left', '', '', '', A.teamStats(S, t).purse]); });
     S.players.filter(p => p.status !== 'sold').forEach(p => rows.push(['', p.status, p.name, p.village, p.role, '']));
     download('apl-squads.csv', '\ufeff' + rows.map(r => r.map(v => '"' + String(v).replace(/"/g, '""') + '"').join(',')).join('\n'), 'text/csv');
   };
-  $('reset').onclick = () => { if (prompt('Type RESET to clear all sales and start again') === 'RESET') { S = A.freshState(); A.save(S); alert('Auction reset'); renderSettings(); } };
+  $('reset').onclick = () => { if (prompt('Type RESET to clear all sales and start again') === 'RESET') { S = A.freshState(); A.save(S); lastCommitted = JSON.stringify(S); alert('Auction reset'); renderSettings(); } };
 }
 
 // ---------- tabs, keys, sync ----------
@@ -345,14 +478,15 @@ document.querySelectorAll('#tabs button').forEach(b => b.onclick = () => {
 });
 $("openSquad").onclick = () => window.open("squad.html", "aplsquad", "width=760,height=950");
 $("openRoster").onclick = () => window.open("roster.html", "aplroster", "width=1280,height=720");
-$("openScreen").onclick = () => window.open('index.html', 'aplscreen', 'width=1280,height=720');
+$("openScreen").onclick = () => window.open(SCREEN_URL, 'aplscreen', 'width=1280,height=720');
 document.addEventListener('keydown', e => {
   if (tab !== 'auction' || /INPUT|SELECT|TEXTAREA/.test(document.activeElement.tagName)) return;
   const k = e.key.toLowerCase();
+  if (k === 'z' && (e.metaKey || e.ctrlKey)) { e.preventDefault(); undoLast(); return; }
   if (k === 'n') randomPlayer(); else if (k === 's') sold(); else if (k === 'u') unsold(); else if (k === 'z') undoBid();
   else if (/^[1-9]$/.test(k) && S.teams[Number(k) - 1]) bid(S.teams[Number(k) - 1].id);
 });
-A.onChange(n => { if (n.seq !== S.seq) { S = n; render(); } });
+A.onChange(n => { if (n.seq !== S.seq) { S = n; lastCommitted = JSON.stringify(S); render(); } });
 render();
 </script>
 </body>
