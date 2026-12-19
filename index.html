@@ -130,12 +130,12 @@ canvas#fx{position:absolute;inset:0;pointer-events:none}
 <canvas id="fx"></canvas>
 <div id="start">Click anywhere to start the projector screen<small>Turns on full screen and sound. Press F to toggle full screen.</small></div>
 <script>window.APL_KEY='apl_public_cache';</script>
-<script src="data.js?v=1797663630"></script>
-<script src="core.js?v=1797663630"></script>
+<script src="data.js?v=1797672582"></script>
+<script src="core.js?v=1797672582"></script>
 <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
 <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-database-compat.js"></script>
-<script src="fb.js?v=1797663630"></script>
-<script src="net.js?v=1797663630"></script>
+<script src="fb.js?v=1797672582"></script>
+<script src="net.js?v=1797672582"></script>
 <script>
 const A = window.APL;
 let S = A.load(), lastEvt = null, lastKey = '';
@@ -170,7 +170,7 @@ function confetti(colors) { const c = $('fx'); for (let i = 0; i < 260; i++) par
 const WALLET = '<svg viewBox="0 0 24 24" width="50" height="50" fill="none" stroke="#ffe08a" stroke-width="2.2" aria-hidden="true"><rect x="2.5" y="6" width="19" height="13" rx="2.5"/><path d="M16 12.5h5.5"/><path d="M5 6l9-3 2 3"/></svg>';
 function bg() { return '<div class="rays"></div><div class="glow"></div>'; }
 function header(title) {
-  const c = { pool: 0, sold: 0, unsold: 0 }; S.players.forEach(p => c[p.status]++);
+  const c = { pool: 0, sold: 0, unsold: 0, leader: 0 }; S.players.forEach(p => c[p.status]++);
   return bg() + `<div class="badge">APL</div><div class="hd"><h1 class="gold">${title}</h1><div class="sub">ANSALO PREMIER LEAGUE 2027</div></div>
   <div class="cnt"><div><span class="livebadge">LIVE</span>ROUND <b>${S.round}</b></div><div>SOLD <b>${c.sold}</b> · UNSOLD <b>${c.unsold}</b> · LEFT <b>${c.pool}</b></div></div>`;
 }
@@ -285,5 +285,5 @@ lastEvt = S.event && S.event.ts; // don't replay the last sound when the screen 
 A.onChange(n => { if (n.__first) lastEvt = n.event && n.event.ts; if (n.seq !== S.seq || n.__first) { S = n; render(); } });
 render();
 </script>
-<script>window.APL_BUILD="1797663630";setInterval(function(){fetch("version.json?t="+Date.now(),{cache:"no-store"}).then(function(r){return r.json()}).then(function(v){if(v.build&&v.build!==window.APL_BUILD)location.reload()}).catch(function(){})},60000);</script></body>
+<script>window.APL_BUILD="1797672582";setInterval(function(){fetch("version.json?t="+Date.now(),{cache:"no-store"}).then(function(r){return r.json()}).then(function(v){if(v.build&&v.build!==window.APL_BUILD)location.reload()}).catch(function(){})},60000);</script></body>
 </html>

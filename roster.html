@@ -67,12 +67,12 @@ body.print .nav{display:none}
 <div id="pages"></div>
 <div class="nav">← → change page · A auto-play · F full screen</div>
 <script>window.APL_KEY='apl_public_cache';</script>
-<script src="data.js?v=1797663630"></script>
-<script src="core.js?v=1797663630"></script>
+<script src="data.js?v=1797672582"></script>
+<script src="core.js?v=1797672582"></script>
 <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
 <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-database-compat.js"></script>
-<script src="fb.js?v=1797663630"></script>
-<script src="net.js?v=1797663630"></script>
+<script src="fb.js?v=1797672582"></script>
+<script src="net.js?v=1797672582"></script>
 <script>
 const A = window.APL;
 const esc = v => String(v ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
@@ -89,8 +89,8 @@ function buildPages() {
   const pages = [{ type: 'teams' }];
   const add = (title, list) => { list.sort(byStars); const n = Math.ceil(list.length / 12);
     for (let i = 0; i < n; i++) pages.push({ type: 'cat', title, total: list.length, part: n > 1 ? `${i + 1}/${n}` : '', list: list.slice(i * 12, i * 12 + 12) }); };
-  add('Village Players', S.players.filter(p => p.isVillage));
-  add('Other Players', S.players.filter(p => !p.isVillage));
+  add('Village Players', S.players.filter(p => p.isVillage && p.status !== 'leader' && !p.leader));
+  add('Other Players', S.players.filter(p => !p.isVillage && p.status !== 'leader' && !p.leader));
   return pages;
 }
 function stars(r) {
@@ -141,5 +141,5 @@ addEventListener('click', () => { if (!PRINT) { page++; render(); } });
 if (!PRINT) A.onChange(n => { if (n.seq !== S.seq || n.__first) { S = n; render(); } });
 render();
 </script>
-<script>window.APL_BUILD="1797663630";setInterval(function(){fetch("version.json?t="+Date.now(),{cache:"no-store"}).then(function(r){return r.json()}).then(function(v){if(v.build&&v.build!==window.APL_BUILD)location.reload()}).catch(function(){})},60000);</script></body>
+<script>window.APL_BUILD="1797672582";setInterval(function(){fetch("version.json?t="+Date.now(),{cache:"no-store"}).then(function(r){return r.json()}).then(function(v){if(v.build&&v.build!==window.APL_BUILD)location.reload()}).catch(function(){})},60000);</script></body>
 </html>

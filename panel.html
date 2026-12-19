@@ -169,13 +169,13 @@ header h1{font-size:30px;letter-spacing:1px;background:linear-gradient(180deg,#f
   <section id="tab-settings" class="hidden"></section>
 </main>
 <script>window.APL_KEY='apl_admin_state';window.APL_ADMIN=true;window.APL_SCREEN_URL='index.html';</script>
-<script src="data.js?v=1797663630"></script>
-<script src="core.js?v=1797663630"></script>
+<script src="data.js?v=1797672582"></script>
+<script src="core.js?v=1797672582"></script>
 <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
 <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-auth-compat.js"></script>
 <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-database-compat.js"></script>
-<script src="fb.js?v=1797663630"></script>
-<script src="net.js?v=1797663630"></script>
+<script src="fb.js?v=1797672582"></script>
+<script src="net.js?v=1797672582"></script>
 <script>
 const A = window.APL;
 let S = A.load();
@@ -226,6 +226,7 @@ function chitInfo() {
   const n = Number(raw), p = S.players.find(x => x.id === n);
   if (!p) return { cls: 'bad', html: `✗ No player has chit <b>#${esc(raw)}</b>` };
   const pic = `<img src="${esc(photo(p.img))}" alt="">`, who = `${pic}<div><b>#${p.id} ${esc(p.name)}</b><div class="hint">${esc(p.role)} · ${esc(p.village)}${p.isVillage ? ' · VILLAGE' : ''}</div></div>`;
+  if (p.status === 'leader' || p.leader) { const t = A.team(S, p.leader || p.team); return { cls: 'warn', p, block: 'leader', html: who + `<span style="margin-left:auto">★ TEAM LEADER of ${esc(t ? t.name : '?')}${p.leaderName && p.leaderName !== p.name ? ' (' + esc(p.leaderName) + ')' : ''} · not auctioned, draw again</span>` }; }
   if (S.current && S.current.pid === p.id) return { cls: 'warn', p, html: who + '<span style="margin-left:auto">Already on the block</span>' };
   if (p.status === 'sold') { const t = A.team(S, p.team); return { cls: 'bad', p, block: true, html: who + `<span style="margin-left:auto">✗ Already SOLD to ${esc(t ? t.short : '?')} for ${rs(p.price)}</span>` }; }
   if (p.status === 'unsold') return { cls: 'warn', p, html: who + '<span style="margin-left:auto">Was UNSOLD · Enter to bring back</span>' };
@@ -234,7 +235,7 @@ function chitInfo() {
 function chitPreview() { const el = $('chitPv'); if (!el) return; const i = chitInfo(); el.className = 'chitpv ' + i.cls; el.innerHTML = i.html; }
 function bringChit() {
   const i = chitInfo(); if (!i.p) { flash(i.cls === 'bad' ? 'No player with that chit number' : 'Type a chit number first'); return; }
-  if (i.block) { flash(i.p.name + ' is already sold'); return; }
+  if (i.block) { flash(i.block === 'leader' ? i.p.name + ' is a team leader, not in the auction. Draw another chit.' : i.p.name + ' is already sold'); return; }
   if (S.current && S.current.pid === i.p.id) return;
   $('chitIn').value = ''; $('chitIn').blur(); startPlayer(i.p.id);
 }
@@ -328,7 +329,7 @@ function renderAuction() {
   }
   const c = S.current, p = c && A.player(S, c.pid), lt = c && c.team != null && A.team(S, c.team);
   const nb = A.nextBid(S);
-  const counts = { pool: 0, sold: 0, unsold: 0 }; S.players.forEach(x => counts[x.status]++);
+  const counts = { pool: 0, sold: 0, unsold: 0, leader: 0 }; S.players.forEach(x => counts[x.status]++);
   const totalNeed = S.teams.length * S.settings.squad;
   // left: player + stats + log
   $('colLeft').innerHTML = `
@@ -433,7 +434,7 @@ function renderPlayers() {
     <td><input data-p="${p.id}" data-f="role" value="${esc(p.role)}" style="width:210px"></td>
     <td><input type="number" step="0.5" min="0" max="5" data-p="${p.id}" data-f="rating" value="${p.rating || 0}" style="width:60px"></td>
     <td><input type="checkbox" data-p="${p.id}" data-f="isVillage" ${p.isVillage ? 'checked' : ''}></td>
-    <td><select data-p="${p.id}" data-f="status">${['pool', 'sold', 'unsold'].map(o => `<option ${p.status === o ? 'selected' : ''}>${o}</option>`).join('')}</select></td>
+    <td><select data-p="${p.id}" data-f="status">${['pool', 'sold', 'unsold', 'leader'].map(o => `<option ${p.status === o ? 'selected' : ''}>${o}</option>`).join('')}</select></td>
     <td><select data-p="${p.id}" data-f="team">${teamOpts(p.team)}</select></td>
     <td><input type="number" data-p="${p.id}" data-f="price" value="${p.price}" style="width:80px"></td>
     <td><select data-p="${p.id}" data-f="img" style="width:190px">${photoOpts(p.img)}</select></td></tr>`).join('')}
@@ -526,5 +527,5 @@ document.addEventListener('keydown', e => {
 A.onChange(n => { if (n.seq !== S.seq) { S = n; lastCommitted = JSON.stringify(S); render(); } });
 render();
 </script>
-<script>window.APL_BUILD="1797663630";setInterval(function(){fetch("version.json?t="+Date.now(),{cache:"no-store"}).then(function(r){return r.json()}).then(function(v){if(v.build&&v.build!==window.APL_BUILD)location.reload()}).catch(function(){})},60000);</script></body>
+<script>window.APL_BUILD="1797672582";setInterval(function(){fetch("version.json?t="+Date.now(),{cache:"no-store"}).then(function(r){return r.json()}).then(function(v){if(v.build&&v.build!==window.APL_BUILD)location.reload()}).catch(function(){})},60000);</script></body>
 </html>
