@@ -130,12 +130,12 @@ canvas#fx{position:absolute;inset:0;pointer-events:none}
 <canvas id="fx"></canvas>
 <div id="start">Click anywhere to start the projector screen<small>Turns on full screen and sound. Press F to toggle full screen.</small></div>
 <script>window.APL_KEY='apl_public_cache';</script>
-<script src="data.js?v=1797675314"></script>
-<script src="core.js?v=1797675314"></script>
+<script src="data.js?v=1797698939"></script>
+<script src="core.js?v=1797698939"></script>
 <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
 <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-database-compat.js"></script>
-<script src="fb.js?v=1797675314"></script>
-<script src="net.js?v=1797675314"></script>
+<script src="fb.js?v=1797698939"></script>
+<script src="net.js?v=1797698939"></script>
 <script>
 const A = window.APL;
 let S = A.load(), lastEvt = null, lastKey = '';
@@ -177,7 +177,7 @@ function header(title) {
 function strip(leadId) {
   return `<div class="strip">${S.teams.map(t => { const st = A.teamStats(S, t); return `<div class="tile tc ${t.id === leadId ? 'on' : ''}">
     <img src="${esc(t.logo)}" alt=""><div class="n">${esc(t.name)}</div><div class="p gold">${rs(st.purse)}</div>
-    <div class="s">${st.count}/${S.settings.squad} · Village ${st.village}/${S.settings.minVillage} · Max ${Math.max(0, st.maxBid)}</div></div>`; }).join('')}</div>`;
+    <div class="s">${st.count}${S.settings.squad ? '/' + S.settings.squad : ''} players · Village ${st.village}/${S.settings.minVillage} · Max ${Math.max(0, st.maxBid)}</div></div>`; }).join('')}</div>`;
 }
 function vLive(pop) {
   const c = S.current; if (!c) return vIdle();
@@ -200,7 +200,7 @@ function vSold() {
   return header('APL 2027 PLAYER AUCTION') + `<div class="flashbg"></div><div class="center">
     <div class="tile bigp"><img src="${esc(p.img)}" alt=""></div>
     <div><div class="stamp">SOLD!</div><div class="sname gold rise">${esc(p.name)}</div>
-      <div class="sold2 rise"><div class="tile"><img src="${esc(t.logo)}" alt=""><div style="font-size:46px;font-weight:700;line-height:1.05">${esc(t.name)}<div style="font-size:24px;color:#ffe08a;font-weight:500;margin-top:6px">Purse left ${rs(st.purse)} · ${st.count}/${S.settings.squad} players</div></div></div>
+      <div class="sold2 rise"><div class="tile"><img src="${esc(t.logo)}" alt=""><div style="font-size:46px;font-weight:700;line-height:1.05">${esc(t.name)}<div style="font-size:24px;color:#ffe08a;font-weight:500;margin-top:6px">Purse left ${rs(st.purse)} · ${st.count}${S.settings.squad ? '/' + S.settings.squad : ''} players</div></div></div>
         <div class="cream"><div class="ic">₹</div><div><b>${p.price}</b><span>SOLD PRICE</span></div></div></div></div>
   </div>` + strip(t.id);
 }
@@ -214,7 +214,7 @@ function vTeams() {
   return header('PURSE BOARD') + `<div class="grid8">${S.teams.map(t => { const st = A.teamStats(S, t); return `<div class="tile tb">
     <div class="h"><img src="${esc(t.logo)}" alt=""><div class="gold">${esc(t.name)}</div></div>
     <div class="cream pc"><b>${st.purse}</b><span>PURSE<br>REMAINING</span></div>
-    <div class="st">Players ${st.count}/${S.settings.squad} · Village ${st.village}/${S.settings.minVillage} · Max ${rs(Math.max(0, st.maxBid))}</div>
+    <div class="st">Players ${st.count}${S.settings.squad ? '/' + S.settings.squad : ''} · Village ${st.village}/${S.settings.minVillage} · Max ${rs(Math.max(0, st.maxBid))}</div>
     <div class="ls">${st.bought.map(p => esc(p.name) + ' <b>' + p.price + '</b>').join(' · ') || 'No players yet'}</div></div>`; }).join('')}
     <div class="cream" style="display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center"><div style="font-size:30px;font-weight:600;letter-spacing:2px">TOTAL SPENT</div><div style="font-size:110px;font-weight:700;line-height:1">${S.teams.reduce((a, t) => a + A.teamStats(S, t).spent, 0)}</div><div style="font-size:26px;font-weight:600">${S.players.filter(p => p.status === 'sold').length} players sold</div></div></div>`;
 }
@@ -246,8 +246,8 @@ function vRules() {
   return header('AUCTION RULES') + `<div class="rules">
     <div class="tile"><h3 class="gold">THE BASICS</h3><ul>
       <li>Purse per team: <b>₹${st.budget}</b></li><li>Base price: <b>₹${st.base}</b></li>
-      <li>Squad: <b>${st.squad} players</b> + 2 leaders</li><li>At least <b>${st.minVillage} village players</b> (Ansalo)</li>
-      <li>Max <b>3 bidders</b> per team</li><li>Players come up in <b>random order</b></li></ul></div>
+      <li>Squad: ${st.squad ? `<b>${st.squad} players</b> + 2 leaders` : '<b>no limit</b>, buy as many as your purse allows'}</li><li>At least <b>${st.minVillage} village players</b> (Ansalo)</li>
+      <li>Max <b>3 bidders</b> per team</li><li>Players come up by <b>chit draw</b></li></ul></div>
     <div class="cream" style="padding:30px 40px;border-radius:16px"><h3 style="margin:0 0 20px;font-size:40px;color:#0d2f8a">BID STEPS</h3>
       <div class="inc"><span>₹100 – 300</span><b>+10</b><span>₹300 – 600</span><b>+20</b><span>₹600 – 1000</span><b>+30</b><span>₹1000 and above</span><b>+50</b></div></div></div>`;
 }
@@ -285,5 +285,5 @@ lastEvt = S.event && S.event.ts; // don't replay the last sound when the screen 
 A.onChange(n => { if (n.__first) lastEvt = n.event && n.event.ts; if (n.seq !== S.seq || n.__first) { S = n; render(); } });
 render();
 </script>
-<script>window.APL_BUILD="1797675314";setInterval(function(){fetch("version.json?t="+Date.now(),{cache:"no-store"}).then(function(r){return r.json()}).then(function(v){if(v.build&&v.build!==window.APL_BUILD)location.reload()}).catch(function(){})},60000);</script></body>
+<script>window.APL_BUILD="1797698939";setInterval(function(){fetch("version.json?t="+Date.now(),{cache:"no-store"}).then(function(r){return r.json()}).then(function(v){if(v.build&&v.build!==window.APL_BUILD)location.reload()}).catch(function(){})},60000);</script></body>
 </html>

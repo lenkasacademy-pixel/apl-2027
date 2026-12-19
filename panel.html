@@ -169,13 +169,13 @@ header h1{font-size:30px;letter-spacing:1px;background:linear-gradient(180deg,#f
   <section id="tab-settings" class="hidden"></section>
 </main>
 <script>window.APL_KEY='apl_admin_state';window.APL_ADMIN=true;window.APL_SCREEN_URL='index.html';</script>
-<script src="data.js?v=1797675314"></script>
-<script src="core.js?v=1797675314"></script>
+<script src="data.js?v=1797698939"></script>
+<script src="core.js?v=1797698939"></script>
 <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
 <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-auth-compat.js"></script>
 <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-database-compat.js"></script>
-<script src="fb.js?v=1797675314"></script>
-<script src="net.js?v=1797675314"></script>
+<script src="fb.js?v=1797698939"></script>
+<script src="net.js?v=1797698939"></script>
 <script>
 const A = window.APL;
 let S = A.load();
@@ -338,7 +338,7 @@ function renderAuction() {
       : `<div class="none">No player on the block.<br>Type the <b>chit number</b> the organisers draw and press Enter.</div>`}</div>
     <div class="glass" style="padding:14px;margin-top:14px"><div class="ttl">AUCTION STATUS</div>
       <div class="stats"><div><b>${S.round}</b><span>ROUND</span></div><div><b>${counts.pool}</b><span>LEFT IN POOL</span></div>
-      <div><b>${counts.sold}<small style="font-size:14px;color:#b7ccf5"> / ${totalNeed}</small></b><span>SOLD</span></div><div><b>${counts.unsold}</b><span>UNSOLD</span></div></div>
+      <div><b>${counts.sold}${S.settings.squad ? `<small style="font-size:14px;color:#b7ccf5"> / ${totalNeed}</small>` : ''}</b><span>SOLD</span></div><div><b>${counts.unsold}</b><span>UNSOLD</span></div></div>
       <button class="btn" id="bRound" style="margin-top:10px;width:100%">Start unsold round</button></div>
     <div class="glass log" style="padding:14px;margin-top:14px;overflow:auto"><div class="ttl">LOG</div>
       ${S.log.map(l => `<div><span>${esc(l.text)}</span>${l.undo != null && A.player(S, l.undo) && A.player(S, l.undo).status !== 'pool' ? `<button data-revert="${l.undo}">undo</button>` : ''}</div>`).join('') || '<div class="hint">Nothing yet</div>'}</div>`;
@@ -349,7 +349,7 @@ function renderAuction() {
     return `<button class="tb ${c && c.team === t.id ? 'leading' : ''}" style="--tc:${esc(t.color)}" data-bid="${esc(t.id)}" ${why ? 'disabled' : ''}>
       <div class="top"><img src="${esc(t.logo)}" alt=""><div><div class="nm">${esc(t.name)}</div><div class="k">Press ${i + 1}</div></div></div>
       <div>Purse <b style="color:var(--gold)">${rs(st.purse)}</b> · Max ${rs(Math.max(0, st.maxBid))}</div>
-      <div>Players ${st.count}/${S.settings.squad} · Village <span class="${st.villageNeed ? 'warn' : ''}">${st.village}/${S.settings.minVillage}</span></div>
+      <div>Players ${st.count}${S.settings.squad ? '/' + S.settings.squad : ''} · Village <span class="${st.villageNeed ? 'warn' : ''}">${st.village}/${S.settings.minVillage}</span></div>
       <div class="act">${why ? esc(why) : 'BID ' + rs(nb)}</div></button>`;
   }).join('');
   const poolOpts = S.players.filter(x => x.status === 'pool').sort((a, b) => a.name.localeCompare(b.name))
@@ -484,7 +484,7 @@ function renderSettings() {
   const st = S.settings;
   $('tab-settings').innerHTML = `<div style="display:grid;grid-template-columns:repeat(auto-fill,minmax(380px,1fr));gap:14px">
   <div class="card"><b style="color:var(--gold)">RULES</b>
-    ${[['budget', 'Budget per team'], ['base', 'Base price'], ['squad', 'Players to buy per team (without leaders)'], ['minVillage', 'Minimum village players per team']].map(([k, l]) => `<div class="row">${l}<span style="flex:1"></span><input type="number" data-s="${k}" value="${st[k]}" style="width:100px"></div>`).join('')}
+    ${[['budget', 'Budget per team'], ['base', 'Base price'], ['squad', 'Max players per team (0 = no limit)'], ['minVillage', 'Minimum village players per team']].map(([k, l]) => `<div class="row">${l}<span style="flex:1"></span><input type="number" data-s="${k}" value="${st[k]}" style="width:100px"></div>`).join('')}
     <div class="row">Title <span style="flex:1"></span><input data-s="title" value="${esc(st.title)}"></div>
     <div class="row">Subtitle <span style="flex:1"></span><input data-s="subtitle" value="${esc(st.subtitle)}"></div>
     <div class="hint" style="margin-top:10px">Bid steps: up to ₹300 +10, ₹300–600 +20, ₹600–1000 +30, above ₹1000 +50. A team's max bid always keeps ₹${st.base} for each empty slot, and a team that still needs village players can't fill its last slots with outsiders.</div>
@@ -527,5 +527,5 @@ document.addEventListener('keydown', e => {
 A.onChange(n => { if (n.seq !== S.seq) { S = n; lastCommitted = JSON.stringify(S); render(); } });
 render();
 </script>
-<script>window.APL_BUILD="1797675314";setInterval(function(){fetch("version.json?t="+Date.now(),{cache:"no-store"}).then(function(r){return r.json()}).then(function(v){if(v.build&&v.build!==window.APL_BUILD)location.reload()}).catch(function(){})},60000);</script></body>
+<script>window.APL_BUILD="1797698939";setInterval(function(){fetch("version.json?t="+Date.now(),{cache:"no-store"}).then(function(r){return r.json()}).then(function(v){if(v.build&&v.build!==window.APL_BUILD)location.reload()}).catch(function(){})},60000);</script></body>
 </html>

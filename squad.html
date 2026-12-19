@@ -55,12 +55,12 @@ html,body{height:100%;background:#000;overflow:hidden}
 <div id="root"></div>
 <div class="nav" id="nav">← → change team · P portrait / landscape · F full screen</div>
 <script>window.APL_KEY='apl_public_cache';</script>
-<script src="data.js?v=1797675314"></script>
-<script src="core.js?v=1797675314"></script>
+<script src="data.js?v=1797698939"></script>
+<script src="core.js?v=1797698939"></script>
 <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
 <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-database-compat.js"></script>
-<script src="fb.js?v=1797675314"></script>
-<script src="net.js?v=1797675314"></script>
+<script src="fb.js?v=1797698939"></script>
+<script src="net.js?v=1797698939"></script>
 <script>
 const A = window.APL;
 const esc = v => String(v ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
@@ -75,16 +75,18 @@ function render() {
     ...st.bought.sort((a, b) => b.price - a.price).map(p => ({ name: p.name, role: p.role, img: photo(p.img), price: p.price, vil: p.isVillage }))
   ];
   const slots = Math.max(12, tiles.length);
+  let gc, gr; if (fmt === 'land') { gr = slots <= 12 ? 2 : slots <= 21 ? 3 : 4; gc = Math.ceil(slots / gr); } else { gc = slots <= 12 ? 3 : slots <= 20 ? 4 : 5; gr = Math.ceil(slots / gc); }
+  const gst = `grid-template-columns:repeat(${gc},minmax(0,1fr));grid-template-rows:repeat(${gr},minmax(0,1fr))`;
   const tileHtml = tiles.map(x => `<div class="t">${x.img ? `<img src="${esc(x.img)}" alt="">` : ''}${x.tag ? `<div class="tag">${x.tag}</div>` : ''}${x.vil ? '<div class="vtag">VILLAGE</div>' : ''}
       <div class="tx">${x.price != null ? `<div class="pr"><small>₹</small>${x.price}</div>` : `<div class="pr" style="font-size:40px">LEADER</div>`}<div class="nm">${esc(x.name)}</div><div class="rl">${esc(x.role)}</div></div></div>`).join('')
     + Array.from({ length: slots - tiles.length }, () => `<div class="t empty">SLOT OPEN</div>`).join('');
   document.getElementById('root').innerHTML = `<div class="stage ${fmt === 'land' ? 'land' : 'post'}"><div class="rays"></div><div class="glow"></div>
     <div class="hd"><img class="lg" src="${esc(t.logo)}" alt=""><h1>${esc(t.name)} Squad</h1><div class="sub">ANSALO PREMIER LEAGUE 2027</div></div>
-    <div class="grid">${tileHtml}</div>
+    <div class="grid" style="${gst}">${tileHtml}</div>
     <div class="ft">
       <div class="g"><div class="ic">₹</div><div><b>${st.spent}</b><span>AMOUNT SPENT</span></div></div>
       <div class="g"><div class="ic"><svg viewBox="0 0 24 24" width="46" height="46" fill="none" stroke="#ffe08a" stroke-width="2.2" aria-hidden="true"><rect x="2.5" y="6" width="19" height="13" rx="2.5"/><path d="M16 12.5h5.5"/><circle cx="16.5" cy="12.5" r="0.8" fill="#ffe08a"/><path d="M5 6l9-3 2 3"/></svg></div><div><b>${st.purse}</b><span>PURSE REMAINING</span></div></div>
-      ${fmt === 'land' ? `<div class="g"><div class="ic" style="font-size:40px">${st.count}</div><div><b>${st.count}/${S.settings.squad}</b><span>PLAYERS · VILLAGE ${st.village} (MIN ${S.settings.minVillage})</span></div></div>` : ''}
+      ${fmt === 'land' ? `<div class="g"><div class="ic" style="font-size:40px">${st.count}</div><div><b>${st.count}${S.settings.squad ? '/' + S.settings.squad : ''}</b><span>PLAYERS · VILLAGE ${st.village} (MIN ${S.settings.minVillage})</span></div></div>` : ''}
     </div></div>`;
   // shrink long team titles
   const h = document.querySelector('.hd h1'), maxW = (fmt === 'land' ? 1920 - 400 : 1080 - 260); let fs = parseFloat(getComputedStyle(h).fontSize);
@@ -100,5 +102,5 @@ addEventListener('keydown', e => { const k = e.key.toLowerCase();
 A.onChange(n => { if (n.seq !== S.seq || n.__first) { S = n; render(); } });
 render();
 </script>
-<script>window.APL_BUILD="1797675314";setInterval(function(){fetch("version.json?t="+Date.now(),{cache:"no-store"}).then(function(r){return r.json()}).then(function(v){if(v.build&&v.build!==window.APL_BUILD)location.reload()}).catch(function(){})},60000);</script></body>
+<script>window.APL_BUILD="1797698939";setInterval(function(){fetch("version.json?t="+Date.now(),{cache:"no-store"}).then(function(r){return r.json()}).then(function(v){if(v.build&&v.build!==window.APL_BUILD)location.reload()}).catch(function(){})},60000);</script></body>
 </html>
