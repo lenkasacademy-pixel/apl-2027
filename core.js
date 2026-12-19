@@ -14,13 +14,13 @@
       round: 1,
       screen: { mode: 'idle', team: null },   // idle | live | sold | unsold | teams | squad
       event: null,            // { type, ts, pid, team, price }
-      log: [], dataRev: d.rev || 0,
+      log: [], dataRev: d.rev || 0, listRev: d.listRev || 0,
       seq: 0
     };
   }
 
   function load() {
-    try { const s = JSON.parse(localStorage.getItem(KEY)); if (s && s.teams && s.players) { const D = window.APL_DATA.players; s.players.forEach(p => { if (p.rating == null) { const d = D.find(x => x.id === p.id); p.rating = d ? d.rating || 0 : 0; } }); if ((s.dataRev || 0) < (window.APL_DATA.rev || 0)) { window.APL_DATA.teams.forEach(dt => { const st = s.teams.find(x => x.id === dt.id); if (st) st.leaders = dt.leaders.map(l => ({ ...l })); }); s.dataRev = window.APL_DATA.rev; } window.APL_DATA.teams.forEach(dt => { const st = s.teams.find(x => x.id === dt.id); if (st) dt.leaders.forEach(l => { if (st.leaders.length < 2 && !st.leaders.some(x => x.img === l.img)) st.leaders.push({ ...l }); }); }); D.forEach(d => { if (!s.players.some(p => p.id === d.id)) s.players.push({ ...d, status: 'pool', team: null, price: 0, round: 0 }); }); return s; } } catch (e) {}
+    try { const s = JSON.parse(localStorage.getItem(KEY)); if (s && s.teams && s.players) { const D = window.APL_DATA.players; if ((s.listRev || 0) < (window.APL_DATA.listRev || 0)) { s.players = D.map(p => ({ ...p, status: 'pool', team: null, price: 0, round: 0 })); s.current = null; s.round = 1; s.screen = { mode: 'idle', team: null }; s.log = []; s.listRev = window.APL_DATA.listRev; } s.players.forEach(p => { if (p.rating == null) { const d = D.find(x => x.id === p.id); p.rating = d ? d.rating || 0 : 0; } }); if ((s.dataRev || 0) < (window.APL_DATA.rev || 0)) { window.APL_DATA.teams.forEach(dt => { const st = s.teams.find(x => x.id === dt.id); if (st) st.leaders = dt.leaders.map(l => ({ ...l })); }); s.dataRev = window.APL_DATA.rev; } window.APL_DATA.teams.forEach(dt => { const st = s.teams.find(x => x.id === dt.id); if (st) dt.leaders.forEach(l => { if (st.leaders.length < 2 && !st.leaders.some(x => x.img === l.img)) st.leaders.push({ ...l }); }); }); D.forEach(d => { if (!s.players.some(p => p.id === d.id)) s.players.push({ ...d, status: 'pool', team: null, price: 0, round: 0 }); }); return s; } } catch (e) {}
     return freshState();
   }
   function save(s) {

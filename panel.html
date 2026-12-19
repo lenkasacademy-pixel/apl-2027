@@ -100,6 +100,16 @@ header h1{font-size:30px;letter-spacing:1px;background:linear-gradient(180deg,#f
 .leadc .t{font:700 22px Oswald;color:#ffe08a;line-height:1.05}
 .actions{display:grid;grid-template-columns:2fr 1.3fr 1.3fr;gap:10px;margin-top:14px}
 .actions .big{font-size:20px;padding:14px 10px;font-family:Oswald;letter-spacing:1px}
+.chit{display:flex;gap:8px;align-items:stretch;background:linear-gradient(180deg,#fff4c9,#ffe08a 60%,#f8cf5a);border-radius:14px;padding:6px 6px 6px 14px;box-shadow:0 0 0 2px rgba(255,224,138,.5)}
+.chit label{font:700 15px Oswald;letter-spacing:1.5px;color:#0d2f8a;align-self:center;line-height:1.05}
+.chit input{flex:1;min-width:0;width:90px;font:700 34px Oswald;text-align:center;color:#0d2f8a;background:#fff;border:2px solid #0d2f8a;border-radius:10px;padding:2px 6px}
+.chit input::-webkit-inner-spin-button{display:none}
+.chit .btn{background:#0d2f8a;color:#ffe08a;font:700 17px Oswald;letter-spacing:1px;padding:0 14px;border-radius:10px}
+.chitpv{margin-top:10px;display:flex;align-items:center;gap:12px;min-height:58px;padding:8px 14px;border-radius:12px;font-size:17px;background:rgba(255,255,255,.06);border:1px solid rgba(255,224,138,.25)}
+.chitpv img{width:44px;height:54px;object-fit:cover;border-radius:6px;background:#0b2a75}
+.chitpv b{font:700 24px Oswald;color:#ffe08a;letter-spacing:.5px}
+.chitpv.ok{border-color:#43a047;background:rgba(67,160,71,.15)}.chitpv.bad{border-color:#e53935;background:rgba(229,57,53,.18)}.chitpv.warn{border-color:#ffb300;background:rgba(255,179,0,.14)}
+.chipno{display:inline-block;font:700 14px Oswald;letter-spacing:1px;background:#ffe08a;color:#0d2f8a;border-radius:6px;padding:2px 8px;margin-bottom:6px}
 .subacts{display:flex;gap:8px;margin-top:10px;flex-wrap:wrap}
 .subacts .btn{flex:1}
 .teams{grid-template-columns:repeat(4,minmax(0,1fr));gap:12px}
@@ -159,13 +169,13 @@ header h1{font-size:30px;letter-spacing:1px;background:linear-gradient(180deg,#f
   <section id="tab-settings" class="hidden"></section>
 </main>
 <script>window.APL_KEY='apl_admin_state';window.APL_ADMIN=true;window.APL_SCREEN_URL='index.html';</script>
-<script src="data.js?v=1797617012"></script>
-<script src="core.js?v=1797617012"></script>
+<script src="data.js?v=1797663630"></script>
+<script src="core.js?v=1797663630"></script>
 <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
 <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-auth-compat.js"></script>
 <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-database-compat.js"></script>
-<script src="fb.js?v=1797617012"></script>
-<script src="net.js?v=1797617012"></script>
+<script src="fb.js?v=1797663630"></script>
+<script src="net.js?v=1797663630"></script>
 <script>
 const A = window.APL;
 let S = A.load();
@@ -210,6 +220,23 @@ function startPlayer(pid) {
   S.current = { pid, bid: S.settings.base, team: null, history: [] };
   S.screen = { mode: 'live', team: null };
   commit({ type: 'new', pid }, 'bring up ' + p.name);
+}
+function chitInfo() {
+  const raw = ($('chitIn') && $('chitIn').value || '').trim(); if (!raw) return { cls: '', html: `<span class="hint">Organisers draw a chit → type its number above → press <span class="kbd">Enter</span>. Chits 1–${Math.max(...S.players.map(p => p.id))}.</span>` };
+  const n = Number(raw), p = S.players.find(x => x.id === n);
+  if (!p) return { cls: 'bad', html: `✗ No player has chit <b>#${esc(raw)}</b>` };
+  const pic = `<img src="${esc(photo(p.img))}" alt="">`, who = `${pic}<div><b>#${p.id} ${esc(p.name)}</b><div class="hint">${esc(p.role)} · ${esc(p.village)}${p.isVillage ? ' · VILLAGE' : ''}</div></div>`;
+  if (S.current && S.current.pid === p.id) return { cls: 'warn', p, html: who + '<span style="margin-left:auto">Already on the block</span>' };
+  if (p.status === 'sold') { const t = A.team(S, p.team); return { cls: 'bad', p, block: true, html: who + `<span style="margin-left:auto">✗ Already SOLD to ${esc(t ? t.short : '?')} for ${rs(p.price)}</span>` }; }
+  if (p.status === 'unsold') return { cls: 'warn', p, html: who + '<span style="margin-left:auto">Was UNSOLD · Enter to bring back</span>' };
+  return { cls: 'ok', p, html: who + '<span style="margin-left:auto">Press <span class="kbd">Enter</span></span>' };
+}
+function chitPreview() { const el = $('chitPv'); if (!el) return; const i = chitInfo(); el.className = 'chitpv ' + i.cls; el.innerHTML = i.html; }
+function bringChit() {
+  const i = chitInfo(); if (!i.p) { flash(i.cls === 'bad' ? 'No player with that chit number' : 'Type a chit number first'); return; }
+  if (i.block) { flash(i.p.name + ' is already sold'); return; }
+  if (S.current && S.current.pid === i.p.id) return;
+  $('chitIn').value = ''; $('chitIn').blur(); startPlayer(i.p.id);
 }
 function randomPlayer() {
   const pool = S.players.filter(p => p.status === 'pool' && (!S.current || p.id !== S.current.pid));
@@ -306,8 +333,8 @@ function renderAuction() {
   // left: player + stats + log
   $('colLeft').innerHTML = `
     <div class="glass pcard">${p ? `<div class="ph"><img src="${esc(photo(p.img))}" alt="" onerror="this.src='${esc(p.img)}'">${p.isVillage ? '<div class="vtag">VILLAGE</div>' : ''}</div>
-      <div class="bd"><div class="nm">${esc(p.name)}</div>${stars(p.rating)}<div class="rl">${esc(p.role)} · ${esc(p.village)}</div></div>`
-      : `<div class="none">No player on the block.<br>Press <span class="kbd">N</span> for the next random player.</div>`}</div>
+      <div class="bd"><div class="chipno">CHIT #${p.id}</div><div class="nm">${esc(p.name)}</div>${stars(p.rating)}<div class="rl">${esc(p.role)} · ${esc(p.village)}</div></div>`
+      : `<div class="none">No player on the block.<br>Type the <b>chit number</b> the organisers draw and press Enter.</div>`}</div>
     <div class="glass" style="padding:14px;margin-top:14px"><div class="ttl">AUCTION STATUS</div>
       <div class="stats"><div><b>${S.round}</b><span>ROUND</span></div><div><b>${counts.pool}</b><span>LEFT IN POOL</span></div>
       <div><b>${counts.sold}<small style="font-size:14px;color:#b7ccf5"> / ${totalNeed}</small></b><span>SOLD</span></div><div><b>${counts.unsold}</b><span>UNSOLD</span></div></div>
@@ -327,6 +354,7 @@ function renderAuction() {
   const poolOpts = S.players.filter(x => x.status === 'pool').sort((a, b) => a.name.localeCompare(b.name))
     .map(x => `<option value="${x.id}">${esc(x.name)} (${esc(x.village)})</option>`).join('');
   const last = undoStack[undoStack.length - 1];
+  const chitVal = $('chitIn') ? $('chitIn').value : '', chitFocus = document.activeElement && document.activeElement.id === 'chitIn';
   $('colMain').innerHTML = `
     <div class="bidbar">
       <div class="bidnow cream" style="background:linear-gradient(180deg,#fff4c9,#ffe08a 60%,#f8cf5a);color:#0d2f8a"><div class="ic">₹</div>
@@ -335,7 +363,7 @@ function renderAuction() {
       <div class="glass leadc">${lt ? `<div class="hint">LEADING</div><img src="${esc(lt.logo)}" alt=""><div class="t">${esc(lt.name)}</div>` : `<div class="hint">${c ? 'No bid yet' : '—'}</div>`}</div>
     </div>
     <div class="actions">
-      <button class="btn gold big" id="bNext">NEXT RANDOM PLAYER <span class="kbd">N</span></button>
+      <div class="chit"><label>CHIT<br>NO.</label><input id="chitIn" type="number" inputmode="numeric" min="1" placeholder="#" autocomplete="off"><button class="btn" id="bChit">BRING UP ⏎</button></div>
       <button class="btn green big" id="bSold" ${c && c.team != null ? '' : 'disabled'}>SOLD <span class="kbd">S</span></button>
       <button class="btn red big" id="bUnsold" ${c ? '' : 'disabled'}>UNSOLD <span class="kbd">U</span></button>
     </div>
@@ -344,6 +372,7 @@ function renderAuction() {
       <button class="btn" id="bBack" ${c ? '' : 'disabled'} title="Wrong player? Send them back to the pool without marking unsold">⤺ Put player back</button>
       <button class="btn" id="bUndoAll" ${last ? '' : 'disabled'} title="${last ? esc('Undo: ' + last.label) : ''}">⟲ Undo last action <span class="kbd">⌘Z</span></button>
     </div>
+    <div class="chitpv" id="chitPv"></div>
     <div id="flash" class="hidden" style="margin-top:10px;background:#b71c1c;padding:8px 12px;border-radius:10px;font-size:16px"></div>
     <div class="teams">${teamsHtml}</div>
     <div class="glass tools">
@@ -363,7 +392,9 @@ function renderAuction() {
       <div class="r"><input id="msgTxt" placeholder="💬 Message, e.g. Tea break · back in 10 min" value="${m === 'msg' ? esc(S.screen.text || '') : ''}"><button class="btn ${m === 'msg' ? 'gold' : ''}" id="msgGo">Show</button></div>
       <div class="r"><input id="cdMin" type="number" min="1" max="180" value="10" style="max-width:70px"><input id="cdTxt" placeholder="Title" value="AUCTION STARTS IN"><button class="btn" id="cdGo">Start timer</button></div>
     </div>`;
-  $('bNext').onclick = randomPlayer; $('bSold').onclick = sold; $('bUnsold').onclick = unsold; $('bUndo').onclick = undoBid;
+  $('chitIn').value = chitVal; if ((chitFocus && chitVal) || (!c && tab === 'auction' && !/INPUT|SELECT|TEXTAREA/.test((document.activeElement || {}).tagName || ''))) setTimeout(() => $('chitIn') && $('chitIn').focus(), 0);
+  $('chitIn').oninput = chitPreview; $('chitIn').onkeydown = e => { if (e.key === 'Enter') { e.preventDefault(); bringChit(); } else if (e.key === 'Escape') { e.target.value = ''; chitPreview(); e.target.blur(); } };
+  $('bChit').onclick = bringChit; chitPreview(); $('bSold').onclick = sold; $('bUnsold').onclick = unsold; $('bUndo').onclick = undoBid;
   $('bBack').onclick = putBack; $('bUndoAll').onclick = undoLast;
   $('bRound').onclick = unsoldRound;
   $('cbGo').onclick = () => { const v = parseInt($('cbAmt').value, 10); if (!v) return; bid($('cbTeam').value, v); };
@@ -382,14 +413,20 @@ function renderAuction() {
 }
 
 // ---------- players tab ----------
+function photoOpts(v) {
+  const L = [{ img: 'img/p/p999.jpg', name: '— no photo yet —' }, ...(window.APL_DATA.photos || [])];
+  if (!L.some(x => x.img === v)) L.push({ img: v, name: v });
+  return L.map(x => `<option value="${esc(x.img)}" ${x.img === v ? 'selected' : ''}>${esc(x.name)}</option>`).join('');
+}
 function renderPlayers() {
   const teamOpts = v => `<option value="">—</option>` + S.teams.map(t => `<option value="${esc(t.id)}" ${v === t.id ? 'selected' : ''}>${esc(t.short)}</option>`).join('');
   $('tab-players').innerHTML = `
   <div class="row" style="margin-top:0"><b style="font-size:24px">Players (${S.players.length})</b><span class="hint">Edits save straight away. Tick “Village” for Ansalo players.</span>
     <span style="flex:1"></span><input id="pf" placeholder="Search name or village"><button class="btn gold" id="addP">+ Add player</button></div>
   <div style="max-height:calc(100vh - 170px);overflow:auto;margin-top:10px">
-  <table><thead><tr><th></th><th>Name</th><th>Village / address</th><th>Role</th><th>Stars</th><th>Village?</th><th>Status</th><th>Team</th><th>Price</th><th>Poster file</th></tr></thead><tbody>
-  ${S.players.map(p => `<tr data-row="${esc(p.name + ' ' + p.village).toLowerCase()}">
+  <table><thead><tr><th>Chit</th><th></th><th>Name</th><th>Village / address</th><th>Role</th><th>Stars</th><th>Village?</th><th>Status</th><th>Team</th><th>Price</th><th>Photo</th></tr></thead><tbody>
+  ${S.players.slice().sort((a, b) => a.id - b.id).map(p => `<tr data-row="${esc(p.id + ' ' + p.name + ' ' + p.village).toLowerCase()}">
+    <td><b style="font:700 20px Oswald;color:#ffe08a">#${p.id}</b></td>
     <td><img src="${esc(p.img)}" alt=""></td>
     <td><input data-p="${p.id}" data-f="name" value="${esc(p.name)}"></td>
     <td><input data-p="${p.id}" data-f="village" value="${esc(p.village)}" style="width:130px"></td>
@@ -399,7 +436,7 @@ function renderPlayers() {
     <td><select data-p="${p.id}" data-f="status">${['pool', 'sold', 'unsold'].map(o => `<option ${p.status === o ? 'selected' : ''}>${o}</option>`).join('')}</select></td>
     <td><select data-p="${p.id}" data-f="team">${teamOpts(p.team)}</select></td>
     <td><input type="number" data-p="${p.id}" data-f="price" value="${p.price}" style="width:80px"></td>
-    <td><input data-p="${p.id}" data-f="img" value="${esc(p.img)}" style="width:150px"></td></tr>`).join('')}
+    <td><select data-p="${p.id}" data-f="img" style="width:190px">${photoOpts(p.img)}</select></td></tr>`).join('')}
   </tbody></table></div>`;
   document.querySelectorAll('#tab-players [data-p]').forEach(el => el.onchange = () => {
     const p = A.player(S, Number(el.dataset.p)), f = el.dataset.f;
@@ -410,7 +447,7 @@ function renderPlayers() {
   $('addP').onclick = () => {
     const name = prompt('Player name?'); if (!name) return;
     const village = prompt('Village / address?', 'Ansalo') || '';
-    const id = Math.max(1000, ...S.players.map(p => p.id)) + 1;
+    const id = Number(prompt('Chit number for this player?', Math.max(0, ...S.players.map(p => p.id)) + 1)); if (!id || S.players.some(p => p.id === id)) { alert('That chit number is missing or already used.'); return; }
     S.players.push({ id, name, village, role: 'Allrounder', img: 'img/apl.png', rating: 0, isVillage: village.trim().toLowerCase() === 'ansalo', status: 'pool', team: null, price: 0, round: 0 });
     A.save(S); lastCommitted = JSON.stringify(S); renderPlayers();
   };
@@ -483,11 +520,11 @@ document.addEventListener('keydown', e => {
   if (tab !== 'auction' || /INPUT|SELECT|TEXTAREA/.test(document.activeElement.tagName)) return;
   const k = e.key.toLowerCase();
   if (k === 'z' && (e.metaKey || e.ctrlKey)) { e.preventDefault(); undoLast(); return; }
-  if (k === 'n') randomPlayer(); else if (k === 's') sold(); else if (k === 'u') unsold(); else if (k === 'z') undoBid();
+  if (k === 'n') { e.preventDefault(); $('chitIn') && $('chitIn').focus(); } else if (k === 's') sold(); else if (k === 'u') unsold(); else if (k === 'z') undoBid();
   else if (/^[1-9]$/.test(k) && S.teams[Number(k) - 1]) bid(S.teams[Number(k) - 1].id);
 });
 A.onChange(n => { if (n.seq !== S.seq) { S = n; lastCommitted = JSON.stringify(S); render(); } });
 render();
 </script>
-<script>window.APL_BUILD="1797617012";setInterval(function(){fetch("version.json?t="+Date.now(),{cache:"no-store"}).then(function(r){return r.json()}).then(function(v){if(v.build&&v.build!==window.APL_BUILD)location.reload()}).catch(function(){})},60000);</script></body>
+<script>window.APL_BUILD="1797663630";setInterval(function(){fetch("version.json?t="+Date.now(),{cache:"no-store"}).then(function(r){return r.json()}).then(function(v){if(v.build&&v.build!==window.APL_BUILD)location.reload()}).catch(function(){})},60000);</script></body>
 </html>
