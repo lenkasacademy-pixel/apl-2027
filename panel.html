@@ -169,13 +169,13 @@ header h1{font-size:30px;letter-spacing:1px;background:linear-gradient(180deg,#f
   <section id="tab-settings" class="hidden"></section>
 </main>
 <script>window.APL_KEY='apl_admin_state';window.APL_ADMIN=true;window.APL_SCREEN_URL='index.html';</script>
-<script src="data.js?v=1797764408"></script>
-<script src="core.js?v=1797764408"></script>
+<script src="data.js?v=1797779958"></script>
+<script src="core.js?v=1797779958"></script>
 <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
 <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-auth-compat.js"></script>
 <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-database-compat.js"></script>
-<script src="fb.js?v=1797764408"></script>
-<script src="net.js?v=1797764408"></script>
+<script src="fb.js?v=1797779958"></script>
+<script src="net.js?v=1797779958"></script>
 <script>
 const A = window.APL;
 let S = A.load();
@@ -484,7 +484,7 @@ function renderSettings() {
   const st = S.settings;
   $('tab-settings').innerHTML = `<div style="display:grid;grid-template-columns:repeat(auto-fill,minmax(380px,1fr));gap:14px">
   <div class="card"><b style="color:var(--gold)">RULES</b>
-    ${[['budget', 'Budget per team'], ['base', 'Base price'], ['squad', 'Max players per team (0 = no limit)'], ['minVillage', 'Minimum village players per team']].map(([k, l]) => `<div class="row">${l}<span style="flex:1"></span><input type="number" data-s="${k}" value="${st[k]}" style="width:100px"></div>`).join('')}
+    ${[['budget', 'Budget per team'], ['base', 'Base price'], ['minSquad', 'Min players per team'], ['squad', 'Max players per team (0 = no limit)'], ['minVillage', 'Minimum village players per team']].map(([k, l]) => `<div class="row">${l}<span style="flex:1"></span><input type="number" data-s="${k}" value="${st[k] ?? (k === 'minSquad' ? 10 : '')}" style="width:100px"></div>`).join('')}
     <div class="row">Title <span style="flex:1"></span><input data-s="title" value="${esc(st.title)}"></div>
     <div class="row">Subtitle <span style="flex:1"></span><input data-s="subtitle" value="${esc(st.subtitle)}"></div>
     <div class="hint" style="margin-top:10px">Bid steps: up to ₹300 +10, ₹300–600 +20, ₹600–1000 +30, above ₹1000 +50. A team's max bid always keeps ₹${st.base} for each empty slot, and a team that still needs village players can't fill its last slots with outsiders.</div>

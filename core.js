@@ -7,7 +7,7 @@
   function freshState() {
     const d = window.APL_DATA;
     return {
-      settings: { budget: 3500, base: 100, squad: 15, minVillage: 2, title: 'APL 2027', subtitle: 'PLAYER AUCTION · ANSALO' },
+      settings: { budget: 3500, base: 100, squad: 15, minSquad: 10, minVillage: 2, title: 'APL 2027', subtitle: 'PLAYER AUCTION · ANSALO' },
       teams: d.teams.map(t => ({ ...t, leaders: t.leaders.map(l => ({ ...l })), adjust: 0 })),
       players: d.players.map(p => ({ ...p, status: p.leader ? 'leader' : 'pool', team: p.leader || null, price: 0, round: 0 })),
       current: null,          // { pid, bid, team, history: [{team,bid}] }
@@ -49,7 +49,9 @@
     const lim = Number(s.settings.squad) || 0;   // 0 = no squad limit
     const villageNeed = Math.max(0, s.settings.minVillage - village);
     const slots = lim ? lim - count : Infinity;
-    const reserve = lim ? (slots - 1) * s.settings.base : Math.max(0, villageNeed - 1) * s.settings.base;
+    const minSq = s.settings.minSquad != null ? Number(s.settings.minSquad) || 0 : 10;   // must reach this many players
+    const mustBuy = Math.max(0, minSq - count, villageNeed);
+    const reserve = Math.max(0, mustBuy - 1) * s.settings.base;
     const maxBid = slots > 0 ? purse - reserve : 0;
     return { bought, spent, purse, count, village, slots, maxBid, villageNeed };
   }
