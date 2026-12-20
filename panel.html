@@ -169,13 +169,13 @@ header h1{font-size:30px;letter-spacing:1px;background:linear-gradient(180deg,#f
   <section id="tab-settings" class="hidden"></section>
 </main>
 <script>window.APL_KEY='apl_admin_state';window.APL_ADMIN=true;window.APL_SCREEN_URL='index.html';</script>
-<script src="data.js?v=1797698939"></script>
-<script src="core.js?v=1797698939"></script>
+<script src="data.js?v=1797764408"></script>
+<script src="core.js?v=1797764408"></script>
 <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
 <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-auth-compat.js"></script>
 <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-database-compat.js"></script>
-<script src="fb.js?v=1797698939"></script>
-<script src="net.js?v=1797698939"></script>
+<script src="fb.js?v=1797764408"></script>
+<script src="net.js?v=1797764408"></script>
 <script>
 const A = window.APL;
 let S = A.load();
@@ -504,7 +504,7 @@ function renderSettings() {
     S.players.filter(p => p.status !== 'sold').forEach(p => rows.push(['', p.status, p.name, p.village, p.role, '']));
     download('apl-squads.csv', '\ufeff' + rows.map(r => r.map(v => '"' + String(v).replace(/"/g, '""') + '"').join(',')).join('\n'), 'text/csv');
   };
-  $('reset').onclick = () => { if (prompt('Type RESET to clear all sales and start again') === 'RESET') { S = A.freshState(); A.save(S); lastCommitted = JSON.stringify(S); alert('Auction reset'); renderSettings(); } };
+  $('reset').onclick = () => { if (prompt('Type RESET to clear all sales and start again') === 'RESET') { const keep = { seq: S.seq || 0, settings: S.settings }; S = A.freshState(); S.seq = keep.seq; S.settings = keep.settings; S.resetAt = Date.now(); undoStack.length = 0; try { sessionStorage.removeItem(UNDO_KEY); } catch (e) {} A.save(S); lastCommitted = JSON.stringify(S); alert('Auction reset'); renderSettings(); } };
 }
 
 // ---------- tabs, keys, sync ----------
@@ -527,5 +527,5 @@ document.addEventListener('keydown', e => {
 A.onChange(n => { if (n.seq !== S.seq) { S = n; lastCommitted = JSON.stringify(S); render(); } });
 render();
 </script>
-<script>window.APL_BUILD="1797698939";setInterval(function(){fetch("version.json?t="+Date.now(),{cache:"no-store"}).then(function(r){return r.json()}).then(function(v){if(v.build&&v.build!==window.APL_BUILD)location.reload()}).catch(function(){})},60000);</script></body>
+<script>window.APL_BUILD="1797764408";setInterval(function(){fetch("version.json?t="+Date.now(),{cache:"no-store"}).then(function(r){return r.json()}).then(function(v){if(v.build&&v.build!==window.APL_BUILD)location.reload()}).catch(function(){})},60000);</script></body>
 </html>

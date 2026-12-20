@@ -7,7 +7,7 @@
   function freshState() {
     const d = window.APL_DATA;
     return {
-      settings: { budget: 3500, base: 100, squad: 0, minVillage: 2, title: 'APL 2027', subtitle: 'PLAYER AUCTION · ANSALO' },
+      settings: { budget: 3500, base: 100, squad: 15, minVillage: 2, title: 'APL 2027', subtitle: 'PLAYER AUCTION · ANSALO' },
       teams: d.teams.map(t => ({ ...t, leaders: t.leaders.map(l => ({ ...l })), adjust: 0 })),
       players: d.players.map(p => ({ ...p, status: p.leader ? 'leader' : 'pool', team: p.leader || null, price: 0, round: 0 })),
       current: null,          // { pid, bid, team, history: [{team,bid}] }

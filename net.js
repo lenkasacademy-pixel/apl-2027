@@ -23,6 +23,12 @@
   badge.lastChild.onclick = e => { e.preventDefault(); firebase.auth().signOut().then(() => location.href = 'admin.html'); };
   firebase.database().ref('.info/connected').on('value', s => set(!!s.val(), s.val() ? 'Live: connected' : 'Offline: bids are saved and will sync'));
   firebase.auth().onAuthStateChanged(u => { if (!u) location.href = 'admin.html'; });
+  // another moderator device (or a reset elsewhere) changed the server: follow it
+  ref.on('value', snap => {
+    const txt = snap.val(); if (typeof txt !== 'string') return;
+    let srv, loc; try { srv = JSON.parse(txt); loc = JSON.parse(localStorage.getItem(KEY) || 'null'); } catch (e) { return; }
+    if (!loc || (srv.seq || 0) > (loc.seq || 0) || (srv.resetAt || 0) > (loc.resetAt || 0)) cache(txt);
+  });
   const save0 = A.save;
   A.save = s => {
     save0(s);
