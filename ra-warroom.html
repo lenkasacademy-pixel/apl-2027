@@ -1,0 +1,175 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="robots" content="noindex,nofollow">
+<title>Royals War Room · APL 2027</title>
+<style>
+*{box-sizing:border-box}body{margin:0;font-family:Inter,Arial,sans-serif;background:#061a4a;color:#eef;min-height:100vh}
+.wrap{max-width:1100px;margin:0 auto;padding:10px}
+.top{display:flex;align-items:center;gap:10px;background:linear-gradient(90deg,#0b2a6b,#123a8f);border:1px solid #f5b82e55;border-radius:12px;padding:8px 12px}
+.top img{width:44px;height:44px;border-radius:50%;border:2px solid #f5b82e}.top h1{margin:0;font-size:20px;color:#f5b82e;flex:1}
+.dot{width:10px;height:10px;border-radius:50%;background:#c62828;display:inline-block;margin-right:6px}.dot.on{background:#2ecc71}
+.stats{display:grid;grid-template-columns:repeat(5,1fr);gap:6px;margin:8px 0}
+.st{background:#fff8e1;color:#0b2a6b;border-radius:10px;padding:6px;text-align:center}.st b{display:block;font-size:22px}.st span{font-size:11px;font-weight:600;letter-spacing:.5px}
+.card{background:#0d2b70;border:1px solid #2a4a9a;border-radius:12px;padding:10px;margin:8px 0}
+.card h2{margin:0 0 6px;font-size:14px;color:#f5b82e;letter-spacing:1px}
+.now{display:flex;gap:12px;align-items:center}.now img{width:96px;height:96px;object-fit:cover;border-radius:10px;background:#123a8f}
+.now .nm{font-size:22px;font-weight:700}.now .rl{font-size:13px;opacity:.85}
+.bidbox{margin-left:auto;text-align:right}.bidbox .b{font-size:34px;font-weight:800;color:#f5b82e}
+.verdict{margin-top:8px;padding:10px 12px;border-radius:10px;font-size:18px;font-weight:700}
+.go{background:#1f9d55}.stop{background:#c62828}.lead{background:#f5b82e;color:#0b2a6b}.skip{background:#445577}.wait{background:#2a4a9a}
+.verdict small{display:block;font-size:13px;font-weight:500;margin-top:3px}
+table{width:100%;border-collapse:collapse;font-size:13px}td,th{padding:5px 6px;border-bottom:1px solid #2a4a9a;text-align:left}th{color:#f5b82e;font-weight:600}
+.won{color:#2ecc71;font-weight:700}.lost{color:#ff8a80}.pend{color:#cfd8ff}.v{color:#ffcc66;font-weight:700}
+.grid{display:grid;grid-template-columns:1fr 1fr;gap:8px}@media(max-width:760px){.grid{grid-template-columns:1fr}.stats{grid-template-columns:repeat(3,1fr)}.now img{width:70px;height:70px}.bidbox .b{font-size:26px}}
+ul{margin:0;padding-left:18px}li{margin:3px 0;font-size:14px}
+.cap{font-weight:700;text-align:right}.mine{background:#f5b82e22}
+</style></head><body>
+<div class="wrap">
+  <div class="top"><img src="img/t/ra.jpg" alt=""><h1>ROYALS WAR ROOM</h1><div id="net"><span class="dot"></span>Connecting…</div></div>
+  <div class="stats" id="stats"></div>
+  <div class="card" id="nowcard"><h2>ON THE BLOCK</h2><div id="now">Waiting for the first chit…</div></div>
+  <div class="card"><h2>WHAT TO DO NEXT</h2><ul id="tips"></ul></div>
+  <div class="grid">
+    <div class="card"><h2>OUR TARGETS</h2><table id="targets"></table></div>
+    <div class="card"><h2>OUR SQUAD</h2><table id="squad"></table></div>
+  </div>
+  <div class="grid">
+    <div class="card"><h2>RIVAL PURSES (who can outbid us)</h2><table id="rivals"></table></div>
+    <div class="card"><h2>AUCTION LOG</h2><table id="log"></table></div>
+  </div>
+  <div class="card"><h2>BEST PLAYERS STILL LEFT</h2><table id="left"></table></div>
+</div>
+<script>window.APL_KEY='apl_royals_cache';</script>
+<script src="data.js?v=1797698939"></script>
+<script src="core.js?v=1797698939"></script>
+<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-database-compat.js"></script>
+<script src="fb.js?v=1797698939"></script>
+<script src="net.js?v=1797698939"></script>
+<script>
+const A = window.APL, ME = 'ra', XI = 9; // 9 buys + 2 leaders = playing XI
+const $ = id => document.getElementById(id);
+const esc = v => String(v ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const rs = n => '₹' + Number(n).toLocaleString('en-IN');
+// Plan: group, base max price
+const PICKS = {23:850, 75:700, 64:380, 90:180, 41:180, 91:120};           // user's own picks
+const BOWL  = {88:700, 60:400, 65:400, 58:300, 7:300, 52:300, 89:280, 17:150, 43:150}; // bowling fill
+const STARS = {47:900, 76:800, 77:700, 15:600, 101:600};                 // star backups
+const CORE  = {4:400, 46:400, 87:350, 8:380, 24:280, 99:280, 93:280};
+const isBowl = p => /bowl/i.test(p.role);
+const isStar = p => (p.rating || 0) >= 4;
+
+function plan(S) {
+  const me = A.team(S, ME), st = A.teamStats(S, me);
+  const mine = st.bought;
+  const sold = S.players.filter(p => p.status === 'sold');
+  const lostPickStars = [23, 75].filter(id => { const p = A.player(S, id); return p && p.status === 'sold' && p.team !== ME; }).length;
+  const starsOwned = mine.filter(isStar).length;
+  const bowlOwned = mine.filter(isBowl).length;
+  const need = Math.max(0, XI - st.count);
+  const strongBowlOwned = mine.filter(p => isBowl(p) && !/WK/.test(p.role) && p.rating >= 3.5).length;
+  return { me, st, mine, sold, lostPickStars, starsOwned, bowlOwned, need, strongBowlOwned };
+}
+// our max for a player right now (0 = skip) + reason
+function capFor(S, P, p) {
+  let cap = 0, why = '';
+  if (PICKS[p.id] != null) { cap = PICKS[p.id]; why = 'Your pick'; }
+  else if (BOWL[p.id] != null) {
+    cap = BOWL[p.id]; why = 'Bowling need';
+    if (P.bowlOwned >= 4) { cap = Math.min(cap, 150); why = 'Bowlers done, only cheap'; }
+    else if (p.rating >= 3.5 && P.strongBowlOwned >= 1) { cap = Math.min(cap, 350); why = 'Already have a strong bowler'; }
+  }
+  else if (STARS[p.id] != null) {
+    if (P.starsOwned >= 2) { cap = 0; why = 'Already have 2 stars'; }
+    else if (P.lostPickStars > 0) { cap = STARS[p.id]; why = 'Replaces a lost star pick'; }
+    else { cap = 450; why = 'Only if cheap (stars = Banna + Gagula)'; }
+  }
+  else if (CORE[p.id] != null) { cap = CORE[p.id]; why = 'Good backup'; }
+  else if ((p.rating || 0) >= 2.5) { cap = 150; why = 'Value buy'; }
+  else if (p.isVillage && P.st.village < 2) { cap = 110; why = 'Village backup'; }
+  else { cap = P.need <= 2 ? 100 : 0; why = cap ? 'Filler at base only' : 'Not needed'; }
+  if (p.isVillage && P.st.village >= 2 && PICKS[p.id] == null && cap > 150) { cap = 150; why += ' (village done)'; }
+  // money safety: keep ₹100 for each other slot still needed
+  const afford = P.st.purse - 100 * Math.max(0, P.need - 1);
+  if (cap > afford) { cap = Math.max(0, afford); why += ' · capped by purse'; }
+  if (cap > P.st.maxBid) cap = Math.max(0, P.st.maxBid);
+  return { cap, why };
+}
+function stars(r) { r = r || 0; return r ? '★'.repeat(Math.floor(r)) + (r % 1 ? '½' : '') : '–'; }
+function statusOf(S, p) {
+  if (p.status === 'sold') { const t = A.team(S, p.team); return p.team === ME ? `<span class="won">WON ${rs(p.price)}</span>` : `<span class="lost">${esc(t ? t.short : p.team)} ${rs(p.price)}</span>`; }
+  if (p.status === 'unsold') return '<span class="pend">Unsold (may return)</span>';
+  if (S.current && S.current.pid === p.id) return '<span class="won">ON NOW</span>';
+  return '<span class="pend">Waiting</span>';
+}
+
+function render(S) {
+  const P = plan(S), st = P.st;
+  $('stats').innerHTML = [['PURSE LEFT', rs(st.purse)], ['SPENT', rs(st.spent)], ['BOUGHT', st.count + ' / ' + XI], ['VILLAGE', st.village + ' / 2'], ['BOWLERS', P.bowlOwned + ' / 4']]
+    .map(([l, v]) => `<div class="st"><b>${v}</b><span>${l}</span></div>`).join('');
+
+  // current player
+  const c = S.current, p = c && A.player(S, c.pid);
+  if (p && p.status === 'pool') {
+    const { cap, why } = capFor(S, P, p), next = A.nextBid(S), lt = c.team && A.team(S, c.team);
+    let cls, txt, sub = why;
+    if (c.team === ME) { cls = 'lead'; txt = `WE LEAD at ${rs(c.bid)}. Hold. Our max ${rs(cap)}`; }
+    else if (!cap) { cls = 'skip'; txt = 'SKIP. Let it go'; }
+    else if (next <= cap) { cls = 'go'; txt = `BID ${rs(next)}. We can go up to ${rs(cap)}`; sub += ` · room left ${rs(cap - next)}`; }
+    else { cls = 'stop'; txt = `STOP. Over our max ${rs(cap)}`; }
+    const block = A.blockReason(S, P.me, next); if (block && c.team !== ME && cap) sub += ` · App says: ${block}`;
+    $('now').innerHTML = `<div class="now"><img src="${esc(p.img)}" alt=""><div><div class="nm">#${p.id} ${esc(p.name)} ${p.isVillage ? '<span class="v">VILLAGE</span>' : ''}</div>
+      <div class="rl">${esc(p.role)} · ${esc(p.village)} · ${stars(p.rating)}</div></div>
+      <div class="bidbox"><div>${lt ? 'Leading: <b>' + esc(lt.name) + '</b>' : 'Base price'}</div><div class="b">${rs(c.bid || S.settings.base)}</div></div></div>
+      <div class="verdict ${cls}">${txt}<small>${esc(sub)}</small></div>`;
+  } else {
+    const e = S.event, ep = e && A.player(S, e.pid);
+    $('now').innerHTML = ep ? `<div class="verdict wait">Last: #${ep.id} ${esc(ep.name)} ${ep.status === 'sold' ? 'sold to ' + esc((A.team(S, ep.team) || {}).name) + ' for ' + rs(ep.price) : ep.status}<small>Waiting for the next chit…</small></div>` : '<div class="verdict wait">Waiting for the next chit…</div>';
+  }
+
+  // targets
+  const rows = [];
+  const sec = (title, ids) => { rows.push(`<tr><th colspan=4>${title}</th></tr>`); Object.keys(ids).forEach(id => { const q = A.player(S, +id); if (!q) return; const { cap } = capFor(S, P, q); rows.push(`<tr><td>#${q.id} ${esc(q.name)} ${q.isVillage ? '<span class="v">V</span>' : ''}</td><td>${stars(q.rating)}</td><td>${statusOf(S, q)}</td><td class="cap">${q.status === 'pool' || q.status === 'unsold' ? (cap ? 'max ' + rs(cap) : 'skip') : ''}</td></tr>`); }); };
+  sec('YOUR 6 PICKS', PICKS); sec('BOWLERS TO ADD', BOWL); sec('STAR BACKUPS', STARS);
+  $('targets').innerHTML = rows.join('');
+
+  // squad
+  $('squad').innerHTML = '<tr><th>Player</th><th>Role</th><th class="cap">Price</th></tr>' + P.me.leaders.map(l => `<tr><td>${esc(l.name)} (leader)</td><td>${esc(l.role)}</td><td class="cap">–</td></tr>`).join('') +
+    P.mine.map(q => `<tr><td>${esc(q.name)} ${q.isVillage ? '<span class="v">V</span>' : ''}</td><td>${esc(q.role)}</td><td class="cap">${rs(q.price)}</td></tr>`).join('') +
+    `<tr><th colspan=2>Need ${P.need} more · keep ${rs(100 * Math.max(0, P.need - 1))} for them</th><th class="cap">${rs(st.spent)}</th></tr>`;
+
+  // rivals
+  const riv = S.teams.map(t => ({ t, s: A.teamStats(S, t) })).sort((a, b) => b.s.purse - a.s.purse);
+  $('rivals').innerHTML = '<tr><th>Team</th><th>Purse</th><th>Bought</th><th>Village</th><th class="cap">Max bid</th></tr>' +
+    riv.map(({ t, s }) => `<tr class="${t.id === ME ? 'mine' : ''}"><td>${esc(t.name)}</td><td>${rs(s.purse)}</td><td>${s.count}</td><td>${s.village}/2</td><td class="cap">${rs(Math.max(0, s.maxBid))}</td></tr>`).join('');
+
+  // log
+  $('log').innerHTML = (S.log || []).slice(0, 10).map(l => `<tr><td>${esc(l.text)}</td></tr>`).join('') || '<tr><td>No sales yet</td></tr>';
+
+  // best left
+  const left = S.players.filter(q => q.status === 'pool' || q.status === 'unsold').sort((a, b) => (b.rating || 0) - (a.rating || 0)).slice(0, 14);
+  $('left').innerHTML = '<tr><th>Player</th><th>Role</th><th>★</th><th class="cap">Our max</th></tr>' + left.map(q => { const { cap } = capFor(S, P, q); return `<tr><td>#${q.id} ${esc(q.name)} ${q.isVillage ? '<span class="v">V</span>' : ''}</td><td>${esc(q.role)}</td><td>${stars(q.rating)}</td><td class="cap">${cap ? rs(cap) : 'skip'}</td></tr>`; }).join('');
+
+  // tips
+  const tips = [], pool = S.players.filter(q => q.status === 'pool');
+  const starsLeft = pool.filter(isStar).length, soldPrices = P.sold.map(q => q.price);
+  const avgStar = (a => a.length ? Math.round(a.reduce((x, y) => x + y, 0) / a.length) : 0)(P.sold.filter(isStar).map(q => q.price));
+  const alt = [47, 76, 88, 77].map(id => A.player(S, id)).filter(q => q && q.status === 'pool').map(q => q.name + ' (#' + q.id + ')');
+  if (P.lostPickStars && P.starsOwned < 2) tips.push(`A star pick went to another team. Move that money to ${alt.join(', ') || 'the best star left'}.`);
+  if (P.st.village < 2) tips.push(`Village: we have ${P.st.village}/2. Banna, Miku, Balia and Mao are all village. Don't let all of them go.`);
+  else tips.push('Village rule done. Don\'t overpay for more village players.');
+  if (P.bowlOwned < 4) tips.push(`Bowling: ${P.bowlOwned}/4. ${P.strongBowlOwned ? 'Add cheap bowlers (Pratap Jena, Bunty-Lefty, Rakesh).' : 'Get one strong bowler first: Chhotu (#88) or Bikas (#60).'}`);
+  if (avgStar) tips.push(`Star players are going for about ${rs(avgStar)} on average. ${avgStar > 850 ? 'Market is hot. Stay at our max, value players will come cheap later.' : 'Market is fair. Our caps are fine.'}`);
+  tips.push(`${starsLeft} star players (4★+) still in the pool. We own ${P.starsOwned}.`);
+  const rich = riv.filter(x => x.t.id !== ME && x.s.purse > st.purse).length;
+  tips.push(rich ? `${rich} team(s) have more money than us. Don't start bidding wars with them on non-targets.` : 'We have the biggest purse. We can win any target late in the bidding.');
+  if (pool.length < 30 && P.need) tips.push(`Only ${pool.length} players left and rivals' money is running low. Buy value players at ₹100–150.`);
+  if (P.need === 0) tips.push('XI is complete. Only buy a spare at ₹100.');
+  $('tips').innerHTML = tips.map(t => `<li>${esc(t)}</li>`).join('');
+}
+window.__render = render;
+let S = A.load(); render(S);
+A.onChange(s => { S = s; render(s); });
+firebase.database().ref('.info/connected').on('value', s => { $('net').innerHTML = `<span class="dot ${s.val() ? 'on' : ''}"></span>${s.val() ? 'LIVE' : 'Reconnecting…'}`; });
+</script>
+</body></html>
