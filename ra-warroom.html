@@ -20,7 +20,14 @@
 .verdict small{display:block;font-size:13px;font-weight:500;margin-top:3px}
 table{width:100%;border-collapse:collapse;font-size:13px}td,th{padding:5px 6px;border-bottom:1px solid #2a4a9a;text-align:left}th{color:#f5b82e;font-weight:600}
 .won{color:#2ecc71;font-weight:700}.lost{color:#ff8a80}.pend{color:#cfd8ff}.v{color:#ffcc66;font-weight:700}
-.grid{display:grid;grid-template-columns:1fr 1fr;gap:8px}@media(max-width:760px){.grid{grid-template-columns:1fr}.stats{grid-template-columns:repeat(3,1fr)}.now img{width:70px;height:70px}.bidbox .b{font-size:26px}}
+.grid{display:grid;grid-template-columns:1fr 1fr;gap:8px}td.cap,td:nth-child(3){white-space:nowrap}
+details>summary{cursor:pointer;list-style:none}details>summary::-webkit-details-marker{display:none}details>summary h2:after{content:' ▾'}details:not([open])>summary h2{margin:0}
+@media(max-width:760px){.wrap{padding:6px}.grid{grid-template-columns:1fr;gap:0}.top{padding:6px 10px}.top img{width:34px;height:34px}.top h1{font-size:16px}
+.stats{grid-template-columns:repeat(5,1fr);gap:4px;margin:6px 0}.st{padding:5px 2px}.st b{font-size:15px}.st span{font-size:9px}
+#nowcard{position:sticky;top:0;z-index:5;margin-top:0;box-shadow:0 6px 16px #0008}
+.now{gap:8px}.now img{width:58px;height:58px}.now .nm{font-size:17px}.now .rl{font-size:12px}.bidbox .b{font-size:26px}.bidbox div{font-size:12px}
+.verdict{font-size:17px;padding:9px 10px;margin-top:6px}.card{padding:8px;margin:6px 0}
+table{font-size:13px}td,th{padding:6px 4px}.hm{display:none}li{font-size:13px}}
 ul{margin:0;padding-left:18px}li{margin:3px 0;font-size:14px}
 .cap{font-weight:700;text-align:right}.mine{background:#f5b82e22}
 </style></head><body>
@@ -31,13 +38,13 @@ ul{margin:0;padding-left:18px}li{margin:3px 0;font-size:14px}
   <div class="card"><h2>WHAT TO DO NEXT</h2><ul id="tips"></ul></div>
   <div class="grid">
     <div class="card"><h2>OUR TARGETS</h2><table id="targets"></table></div>
-    <div class="card"><h2>OUR SQUAD</h2><table id="squad"></table></div>
+    <details class="card" open><summary><h2>OUR SQUAD</h2></summary><table id="squad"></table></details>
   </div>
   <div class="grid">
-    <div class="card"><h2>RIVAL PURSES (who can outbid us)</h2><table id="rivals"></table></div>
-    <div class="card"><h2>AUCTION LOG</h2><table id="log"></table></div>
+    <details class="card" open><summary><h2>RIVAL PURSES</h2></summary><table id="rivals"></table></details>
+    <details class="card"><summary><h2>AUCTION LOG</h2></summary><table id="log"></table></details>
   </div>
-  <div class="card"><h2>BEST PLAYERS STILL LEFT</h2><table id="left"></table></div>
+  <details class="card" open><summary><h2>BEST PLAYERS STILL LEFT</h2></summary><table id="left"></table></details>
 </div>
 <script>window.APL_KEY='apl_royals_cache';</script>
 <script src="data.js?v=1797698939"></script>
@@ -131,26 +138,26 @@ function render(S) {
 
   // targets
   const rows = [];
-  const sec = (title, ids) => { rows.push(`<tr><th colspan=4>${title}</th></tr>`); Object.keys(ids).forEach(id => { const q = A.player(S, +id); if (!q) return; const { cap } = capFor(S, P, q); rows.push(`<tr><td>#${q.id} ${esc(q.name)} ${q.isVillage ? '<span class="v">V</span>' : ''}</td><td>${stars(q.rating)}</td><td>${statusOf(S, q)}</td><td class="cap">${q.status === 'pool' || q.status === 'unsold' ? (cap ? 'max ' + rs(cap) : 'skip') : ''}</td></tr>`); }); };
+  const sec = (title, ids) => { rows.push(`<tr><th colspan=4>${title}</th></tr>`); Object.keys(ids).forEach(id => { const q = A.player(S, +id); if (!q) return; const { cap } = capFor(S, P, q); rows.push(`<tr><td>#${q.id} ${esc(q.name)} ${q.isVillage ? '<span class="v">V</span>' : ''}</td><td>${stars(q.rating)}</td><td>${statusOf(S, q)}</td><td class="cap">${q.status === 'pool' || q.status === 'unsold' ? (cap ? rs(cap) : 'skip') : ''}</td></tr>`); }); };
   sec('YOUR 6 PICKS', PICKS); sec('YOUR EXTRA TAGS', TAGS); sec('BOWLERS TO ADD', BOWL); sec('STAR BACKUPS', STARS);
   $('targets').innerHTML = rows.join('');
 
   // squad
-  $('squad').innerHTML = '<tr><th>Player</th><th>Role</th><th class="cap">Price</th></tr>' + P.me.leaders.map(l => `<tr><td>${esc(l.name)} (leader)</td><td>${esc(l.role)}</td><td class="cap">–</td></tr>`).join('') +
-    P.mine.map(q => `<tr><td>${esc(q.name)} ${q.isVillage ? '<span class="v">V</span>' : ''}</td><td>${esc(q.role)}</td><td class="cap">${rs(q.price)}</td></tr>`).join('') +
+  $('squad').innerHTML = '<tr><th>Player</th><th class="hm">Role</th><th class="cap">Price</th></tr>' + P.me.leaders.map(l => `<tr><td>${esc(l.name)} (leader)</td><td class="hm">${esc(l.role)}</td><td class="cap">–</td></tr>`).join('') +
+    P.mine.map(q => `<tr><td>${esc(q.name)} ${q.isVillage ? '<span class="v">V</span>' : ''}</td><td class="hm">${esc(q.role)}</td><td class="cap">${rs(q.price)}</td></tr>`).join('') +
     `<tr><th colspan=2>Need ${P.need} more · keep ${rs(100 * Math.max(0, P.need - 1))} for them</th><th class="cap">${rs(st.spent)}</th></tr>`;
 
   // rivals
   const riv = S.teams.map(t => ({ t, s: A.teamStats(S, t) })).sort((a, b) => b.s.purse - a.s.purse);
-  $('rivals').innerHTML = '<tr><th>Team</th><th>Purse</th><th>Bought</th><th>Village</th><th class="cap">Max bid</th></tr>' +
-    riv.map(({ t, s }) => `<tr class="${t.id === ME ? 'mine' : ''}"><td>${esc(t.name)}</td><td>${rs(s.purse)}</td><td>${s.count}</td><td>${s.village}/2</td><td class="cap">${rs(Math.max(0, s.maxBid))}</td></tr>`).join('');
+  $('rivals').innerHTML = '<tr><th>Team</th><th>Purse</th><th class="hm">Bought</th><th>Vill.</th><th class="cap">Max bid</th></tr>' +
+    riv.map(({ t, s }) => `<tr class="${t.id === ME ? 'mine' : ''}"><td>${esc(t.name)}</td><td>${rs(s.purse)}</td><td class="hm">${s.count}</td><td>${s.village}/2</td><td class="cap">${rs(Math.max(0, s.maxBid))}</td></tr>`).join('');
 
   // log
   $('log').innerHTML = (S.log || []).slice(0, 10).map(l => `<tr><td>${esc(l.text)}</td></tr>`).join('') || '<tr><td>No sales yet</td></tr>';
 
   // best left
   const left = S.players.filter(q => q.status === 'pool' || q.status === 'unsold').sort((a, b) => (b.rating || 0) - (a.rating || 0)).slice(0, 14);
-  $('left').innerHTML = '<tr><th>Player</th><th>Role</th><th>★</th><th class="cap">Our max</th></tr>' + left.map(q => { const { cap } = capFor(S, P, q); return `<tr><td>#${q.id} ${esc(q.name)} ${q.isVillage ? '<span class="v">V</span>' : ''}</td><td>${esc(q.role)}</td><td>${stars(q.rating)}</td><td class="cap">${cap ? rs(cap) : 'skip'}</td></tr>`; }).join('');
+  $('left').innerHTML = '<tr><th>Player</th><th class="hm">Role</th><th>★</th><th class="cap">Our max</th></tr>' + left.map(q => { const { cap } = capFor(S, P, q); return `<tr><td>#${q.id} ${esc(q.name)} ${q.isVillage ? '<span class="v">V</span>' : ''}</td><td class="hm">${esc(q.role)}</td><td>${stars(q.rating)}</td><td class="cap">${cap ? rs(cap) : 'skip'}</td></tr>`; }).join('');
 
   // tips
   const tips = [], pool = S.players.filter(q => q.status === 'pool');
